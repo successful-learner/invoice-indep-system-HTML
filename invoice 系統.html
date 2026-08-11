@@ -1,0 +1,708 @@
+<!DOCTYPE html><html><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;"><meta http-equiv="x-dns-prefetch-control" content="off"><script src="https://puc.poecdn.net/authenticated_preview_page/standard.3ef2c256959faf5a756d.js"></script>
+    <meta charset="utf-8">
+    <title>Poe</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="https://puc.poecdn.net/authenticated_preview_page/disableWebRTC.9710cebe07429a9e8e06.js"></script><meta name="x-poe-allow-downloads" content="true"><meta name="x-poe-datastore-behavior" content="disabled"><script src="https://puc.poecdn.net/authenticated_preview_page/tw.50ec1b0612bf5b0c30a5.js"></script><script src="https://puc.poecdn.net/authenticated_preview_page/deps.faccd16000d314dc16d5.js"></script><script src="https://puc.poecdn.net/authenticated_preview_page/exports.b0f0f482cdeb5302b0b9.js"></script><script src="https://puc.poecdn.net/authenticated_preview_page/renderer.75c73ae6b4235f62945a.js"></script><script>Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _react = require('react'); var _react2 = _interopRequireDefault(_react);
+var _lucidereact = require('lucide-react');
+
+ function InvoiceSystem() {
+  const [step, setStep] = _react.useState.call(void 0, 'setup');
+
+  const [businessInfo, setBusinessInfo] = _react.useState.call(void 0, {
+    name: '',
+    phone: '',
+    payme: '',
+    fps: '',
+  });
+
+  const [qrImages, setQrImages] = _react.useState.call(void 0, {
+    payme: null,
+    fps: null,
+  });
+
+  const paymeInputRef = _react.useRef.call(void 0, null);
+  const fpsInputRef = _react.useRef.call(void 0, null);
+
+  const [clientInfo, setClientInfo] = _react.useState.call(void 0, {
+    parentName: '',
+    studentName: '',
+    phone: '',
+  });
+
+  const [classInfo, setClassInfo] = _react.useState.call(void 0, {
+    className: '',
+    feePerSession: '',
+    month: '',
+  });
+
+  const [dates, setDates] = _react.useState.call(void 0, []);
+  const [newDate, setNewDate] = _react.useState.call(void 0, '');
+
+  const [extras, setExtras] = _react.useState.call(void 0, []);
+
+  const [invoiceInfo, setInvoiceInfo] = _react.useState.call(void 0, {
+    invoiceNo: '',
+    issueDate: new Date().toISOString().split('T')[0],
+    dueDate: '',
+    notes: '',
+  });
+
+  const handleImageUpload = (type, e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setQrImages(prev => ({ ...prev, [type]: reader.result }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeImage = (type) => {
+    setQrImages(prev => ({ ...prev, [type]: null }));
+  };
+
+  const addDate = () => {
+    if (newDate) {
+      setDates([...dates, { id: Date.now(), date: newDate, confirmed: false }]);
+      setNewDate('');
+    }
+  };
+
+  const removeDate = (id) => {
+    setDates(dates.filter(d => d.id !== id));
+  };
+
+  const toggleConfirm = (id) => {
+    setDates(dates.map(d => d.id === id ? { ...d, confirmed: !d.confirmed } : d));
+  };
+
+  const addExtra = () => {
+    setExtras([...extras, { id: Date.now(), description: '', amount: '' }]);
+  };
+
+  const removeExtra = (id) => {
+    setExtras(extras.filter(e => e.id !== id));
+  };
+
+  const updateExtra = (id, field, value) => {
+    setExtras(extras.map(e => e.id === id ? { ...e, [field]: value } : e));
+  };
+
+  const confirmedDates = dates.filter(d => d.confirmed);
+  const totalSessions = confirmedDates.length * (parseFloat(classInfo.feePerSession) || 0);
+  const totalExtras = extras.reduce((sum, e) => sum + (parseFloat(e.amount) || 0), 0);
+  const grandTotal = totalSessions + totalExtras;
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '-';
+    const d = new Date(dateStr);
+    const days = ['日', '一', '二', '三', '四', '五', '六'];
+    return `${d.getDate()}/${d.getMonth() + 1} (${days[d.getDay()]})`;
+  };
+
+  // Step 1: Setup
+  if (step === 'setup') {
+    return (
+      _react2.default.createElement('div', { className: "min-h-screen bg-gray-50 p-4"  ,}
+        , _react2.default.createElement('div', { className: "max-w-2xl mx-auto" ,}
+          , _react2.default.createElement('h1', { className: "text-xl font-bold text-gray-800 mb-1 flex items-center gap-2"      ,}
+            , _react2.default.createElement(_lucidereact.FileText, { size: 22,} ), " 課堂收費系統"
+          )
+          , _react2.default.createElement('p', { className: "text-sm text-gray-500 mb-6"  ,}, "設定好資料 → 出確認表 → 出Invoice"    )
+
+          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
+            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm"   ,}, "你的資料")
+            , _react2.default.createElement('div', { className: "space-y-3",}
+              , _react2.default.createElement('input', {
+                type: "text",
+                placeholder: "品牌 / 教練名稱"  ,
+                value: businessInfo.name,
+                onChange: (e) => setBusinessInfo({ ...businessInfo, name: e.target.value }),
+                className: "border border-gray-300 rounded px-3 py-2 text-sm w-full"      ,}
+              )
+              , _react2.default.createElement('input', {
+                type: "text",
+                placeholder: "聯絡電話",
+                value: businessInfo.phone,
+                onChange: (e) => setBusinessInfo({ ...businessInfo, phone: e.target.value }),
+                className: "border border-gray-300 rounded px-3 py-2 text-sm w-full"      ,}
+              )
+              , _react2.default.createElement('div', { className: "grid grid-cols-2 gap-3"  ,}
+                , _react2.default.createElement('input', {
+                  type: "text",
+                  placeholder: "PayMe 號碼/連結" ,
+                  value: businessInfo.payme,
+                  onChange: (e) => setBusinessInfo({ ...businessInfo, payme: e.target.value }),
+                  className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
+                )
+                , _react2.default.createElement('input', {
+                  type: "text",
+                  placeholder: "FPS 識別碼" ,
+                  value: businessInfo.fps,
+                  onChange: (e) => setBusinessInfo({ ...businessInfo, fps: e.target.value }),
+                  className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
+                )
+              )
+            )
+          )
+
+          /* QR Code Upload */
+          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
+            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm flex items-center gap-2"      ,}
+              , _react2.default.createElement(_lucidereact.Image, { size: 16,} ), " 付款 QR Code（可選）"
+            )
+            , _react2.default.createElement('p', { className: "text-xs text-gray-400 mb-3"  ,}, "上載 PayMe / FPS QR Code 圖片，出 Invoice 時會顯示俾家長掃"        )
+            , _react2.default.createElement('div', { className: "grid grid-cols-2 gap-4"  ,}
+              /* PayMe QR */
+              , _react2.default.createElement('div', null
+                , _react2.default.createElement('p', { className: "text-xs font-medium text-gray-600 mb-2"   ,}, "PayMe QR" )
+                , qrImages.payme ? (
+                  _react2.default.createElement('div', { className: "relative",}
+                    , _react2.default.createElement('img', { src: qrImages.payme, alt: "PayMe QR" , className: "w-full h-40 object-contain border border-gray-200 rounded-lg bg-gray-50"      ,} )
+                    , _react2.default.createElement('button', {
+                      onClick: () => removeImage('payme'),
+                      className: "absolute top-1 right-1 bg-red-500 text-white rounded-full p-1"      ,}
+
+                      , _react2.default.createElement(_lucidereact.Trash2, { size: 12,} )
+                    )
+                  )
+                ) : (
+                  _react2.default.createElement('button', {
+                    onClick: () => _optionalChain([paymeInputRef, 'access', _ => _.current, 'optionalAccess', _2 => _2.click, 'call', _3 => _3()]),
+                    className: "w-full h-40 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-gray-400 hover:border-blue-400 hover:text-blue-500"            ,}
+
+                    , _react2.default.createElement(_lucidereact.Upload, { size: 24,} )
+                    , _react2.default.createElement('span', { className: "text-xs mt-2" ,}, "上載圖片")
+                  )
+                )
+                , _react2.default.createElement('input', {
+                  ref: paymeInputRef,
+                  type: "file",
+                  accept: "image/*",
+                  onChange: (e) => handleImageUpload('payme', e),
+                  className: "hidden",}
+                )
+              )
+
+              /* FPS QR */
+              , _react2.default.createElement('div', null
+                , _react2.default.createElement('p', { className: "text-xs font-medium text-gray-600 mb-2"   ,}, "FPS QR" )
+                , qrImages.fps ? (
+                  _react2.default.createElement('div', { className: "relative",}
+                    , _react2.default.createElement('img', { src: qrImages.fps, alt: "FPS QR" , className: "w-full h-40 object-contain border border-gray-200 rounded-lg bg-gray-50"      ,} )
+                    , _react2.default.createElement('button', {
+                      onClick: () => removeImage('fps'),
+                      className: "absolute top-1 right-1 bg-red-500 text-white rounded-full p-1"      ,}
+
+                      , _react2.default.createElement(_lucidereact.Trash2, { size: 12,} )
+                    )
+                  )
+                ) : (
+                  _react2.default.createElement('button', {
+                    onClick: () => _optionalChain([fpsInputRef, 'access', _4 => _4.current, 'optionalAccess', _5 => _5.click, 'call', _6 => _6()]),
+                    className: "w-full h-40 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-gray-400 hover:border-blue-400 hover:text-blue-500"            ,}
+
+                    , _react2.default.createElement(_lucidereact.Upload, { size: 24,} )
+                    , _react2.default.createElement('span', { className: "text-xs mt-2" ,}, "上載圖片")
+                  )
+                )
+                , _react2.default.createElement('input', {
+                  ref: fpsInputRef,
+                  type: "file",
+                  accept: "image/*",
+                  onChange: (e) => handleImageUpload('fps', e),
+                  className: "hidden",}
+                )
+              )
+            )
+          )
+
+          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
+            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm"   ,}, "家長 / 學生資料"  )
+            , _react2.default.createElement('div', { className: "space-y-3",}
+              , _react2.default.createElement('div', { className: "grid grid-cols-2 gap-3"  ,}
+                , _react2.default.createElement('input', {
+                  type: "text",
+                  placeholder: "家長姓名",
+                  value: clientInfo.parentName,
+                  onChange: (e) => setClientInfo({ ...clientInfo, parentName: e.target.value }),
+                  className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
+                )
+                , _react2.default.createElement('input', {
+                  type: "text",
+                  placeholder: "學生姓名",
+                  value: clientInfo.studentName,
+                  onChange: (e) => setClientInfo({ ...clientInfo, studentName: e.target.value }),
+                  className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
+                )
+              )
+              , _react2.default.createElement('input', {
+                type: "text",
+                placeholder: "家長電話",
+                value: clientInfo.phone,
+                onChange: (e) => setClientInfo({ ...clientInfo, phone: e.target.value }),
+                className: "border border-gray-300 rounded px-3 py-2 text-sm w-full"      ,}
+              )
+            )
+          )
+
+          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
+            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm"   ,}, "課堂資料")
+            , _react2.default.createElement('div', { className: "space-y-3",}
+              , _react2.default.createElement('input', {
+                type: "text",
+                placeholder: "班名（例：跳繩初班 A）" ,
+                value: classInfo.className,
+                onChange: (e) => setClassInfo({ ...classInfo, className: e.target.value }),
+                className: "border border-gray-300 rounded px-3 py-2 text-sm w-full"      ,}
+              )
+              , _react2.default.createElement('div', { className: "grid grid-cols-2 gap-3"  ,}
+                , _react2.default.createElement('input', {
+                  type: "number",
+                  placeholder: "每堂費用 ($)" ,
+                  value: classInfo.feePerSession,
+                  onChange: (e) => setClassInfo({ ...classInfo, feePerSession: e.target.value }),
+                  className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
+                )
+                , _react2.default.createElement('input', {
+                  type: "text",
+                  placeholder: "月份（例：2026年8月）",
+                  value: classInfo.month,
+                  onChange: (e) => setClassInfo({ ...classInfo, month: e.target.value }),
+                  className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
+                )
+              )
+            )
+          )
+
+          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
+            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm"   ,}, "課堂日期")
+            , _react2.default.createElement('div', { className: "flex gap-2 mb-3"  ,}
+              , _react2.default.createElement('input', {
+                type: "date",
+                value: newDate,
+                onChange: (e) => setNewDate(e.target.value),
+                className: "border border-gray-300 rounded px-3 py-2 text-sm flex-1"      ,}
+              )
+              , _react2.default.createElement('button', {
+                onClick: addDate,
+                className: "bg-blue-600 text-white px-3 py-2 rounded text-sm flex items-center gap-1"        ,}
+
+                , _react2.default.createElement(_lucidereact.Plus, { size: 16,} ), " 加日期"
+              )
+            )
+            , _react2.default.createElement('div', { className: "space-y-2",}
+              , dates.map((d) => (
+                _react2.default.createElement('div', { key: d.id, className: "flex items-center justify-between bg-gray-50 px-3 py-2 rounded"      ,}
+                  , _react2.default.createElement('span', { className: "text-sm",}, formatDate(d.date))
+                  , _react2.default.createElement('button', { onClick: () => removeDate(d.id), className: "text-red-400 hover:text-red-600" ,}
+                    , _react2.default.createElement(_lucidereact.Trash2, { size: 16,} )
+                  )
+                )
+              ))
+              , dates.length === 0 && _react2.default.createElement('p', { className: "text-sm text-gray-400" ,}, "未加入日期")
+            )
+          )
+
+          , _react2.default.createElement('button', {
+            onClick: () => setStep('schedule'),
+            className: "w-full bg-green-600 text-white py-3 rounded-lg font-medium hover:bg-green-700 flex items-center justify-center gap-2"          ,}
+, "下一步：出確認表 "
+             , _react2.default.createElement(_lucidereact.ArrowRight, { size: 18,} )
+          )
+        )
+      )
+    );
+  }
+
+  // Step 2: Schedule confirmation
+  if (step === 'schedule') {
+    return (
+      _react2.default.createElement('div', { className: "min-h-screen bg-gray-50 p-4"  ,}
+        , _react2.default.createElement('div', { className: "max-w-2xl mx-auto" ,}
+          , _react2.default.createElement('button', { onClick: () => setStep('setup'), className: "flex items-center gap-1 text-gray-600 text-sm mb-4"     ,}
+            , _react2.default.createElement(_lucidereact.ArrowLeft, { size: 16,} ), " 返回設定"
+          )
+          , _react2.default.createElement('h1', { className: "text-xl font-bold text-gray-800 mb-1 flex items-center gap-2"      ,}
+            , _react2.default.createElement(_lucidereact.Calendar, { size: 22,} ), " 上課確認表"
+          )
+          , _react2.default.createElement('p', { className: "text-sm text-gray-500 mb-6"  ,}, "剔選學生會出席嘅日期（家長確認用）")
+
+          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
+            , _react2.default.createElement('div', { className: "space-y-3",}
+              , dates.map((d) => (
+                _react2.default.createElement('label', { key: d.id, className: "flex items-center gap-3 p-3 rounded border border-gray-200 cursor-pointer hover:bg-blue-50"        ,}
+                  , _react2.default.createElement('input', {
+                    type: "checkbox",
+                    checked: d.confirmed,
+                    onChange: () => toggleConfirm(d.id),
+                    className: "w-5 h-5 rounded"  ,}
+                  )
+                  , _react2.default.createElement('span', { className: "text-sm font-medium" ,}, formatDate(d.date))
+                  , d.confirmed && _react2.default.createElement(_lucidereact.Check, { size: 16, className: "text-green-600 ml-auto" ,} )
+                )
+              ))
+            )
+          )
+
+          , _react2.default.createElement('div', { className: "bg-gray-100 rounded-lg p-4 mb-4 text-sm text-gray-700"     ,}
+            , _react2.default.createElement('p', { className: "font-medium mb-1" ,}, "已選 " , confirmedDates.length, " 堂 × $"   , classInfo.feePerSession || 0, " = $"  , totalSessions)
+          )
+
+          , _react2.default.createElement('div', { className: "flex gap-3" ,}
+            , _react2.default.createElement('button', {
+              onClick: () => setStep('schedulePreview'),
+              className: "flex-1 bg-green-600 text-white py-3 rounded-lg font-medium hover:bg-green-700"      ,}
+, "預覽確認表"
+
+            )
+            , _react2.default.createElement('button', {
+              onClick: () => setStep('invoice'),
+              className: "flex-1 bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700"      ,}
+, "出 Invoice →"
+
+            )
+          )
+        )
+      )
+    );
+  }
+
+  // Schedule Preview
+  if (step === 'schedulePreview') {
+    return (
+      _react2.default.createElement('div', { className: "min-h-screen bg-gray-100 p-4"  ,}
+        , _react2.default.createElement('div', { className: "max-w-2xl mx-auto mb-4"  ,}
+          , _react2.default.createElement('button', { onClick: () => setStep('schedule'), className: "flex items-center gap-1 text-gray-600 text-sm mb-4"     ,}
+            , _react2.default.createElement(_lucidereact.ArrowLeft, { size: 16,} ), " 返回編輯"
+          )
+        )
+        , _react2.default.createElement('div', { className: "max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-6"     ,}
+          , _react2.default.createElement('div', { className: "text-center border-b pb-4 mb-4"   ,}
+            , _react2.default.createElement('h1', { className: "text-lg font-bold text-gray-800"  ,}, businessInfo.name || '教練名稱')
+            , _react2.default.createElement('p', { className: "text-sm text-gray-500 mt-1"  ,}, classInfo.month, " 課堂確認表" )
+          )
+
+          , _react2.default.createElement('div', { className: "mb-4",}
+            , _react2.default.createElement('p', { className: "text-sm",}, _react2.default.createElement('span', { className: "text-gray-500",}, "學生："), clientInfo.studentName || '-')
+            , _react2.default.createElement('p', { className: "text-sm",}, _react2.default.createElement('span', { className: "text-gray-500",}, "班別："), classInfo.className || '-')
+          )
+
+          , _react2.default.createElement('div', { className: "mb-4",}
+            , _react2.default.createElement('h3', { className: "text-sm font-semibold text-gray-700 mb-2"   ,}, "請確認以下日期出席：")
+            , _react2.default.createElement('div', { className: "space-y-2",}
+              , dates.map((d) => (
+                _react2.default.createElement('div', { key: d.id, className: "flex items-center gap-3 py-2 px-3 rounded bg-gray-50"      ,}
+                  , _react2.default.createElement('div', { className: "w-5 h-5 border-2 border-gray-400 rounded flex items-center justify-center"       ,}
+                    , d.confirmed && _react2.default.createElement(_lucidereact.Check, { size: 14, className: "text-green-600",} )
+                  )
+                  , _react2.default.createElement('span', { className: "text-sm",}, formatDate(d.date))
+                )
+              ))
+            )
+          )
+
+          , _react2.default.createElement('div', { className: "bg-yellow-50 border border-yellow-200 rounded p-3 mb-4"     ,}
+            , _react2.default.createElement('h3', { className: "text-xs font-bold text-yellow-800 mb-2"   ,}, "⚠️ 留意事項" )
+            , _react2.default.createElement('div', { className: "text-xs text-yellow-900 space-y-1"  ,}
+              , _react2.default.createElement('p', null, "• 場地預約後不設退款，教練需預早安排預訂" )
+              , _react2.default.createElement('p', null, "• 繳交學費時請假 → 獲堂數扣減，不設補堂"   )
+              , _react2.default.createElement('p', null, "• 繳交學費後請假（如病假）→ 獲半數退款，不設補堂"  )
+              , _react2.default.createElement('p', null, "• 確認後所選堂數將會出Invoice，請於上堂前繳交" )
+            )
+          )
+
+          , _react2.default.createElement('div', { className: "text-center text-sm text-gray-500"  ,}
+            , _react2.default.createElement('p', null, "確認後請回覆，如有問題隨時聯絡 👌🏻" )
+            , businessInfo.phone && _react2.default.createElement('p', { className: "mt-1",}, "📞 " , businessInfo.phone)
+          )
+        )
+      )
+    );
+  }
+
+  // Step 3: Invoice editor
+  if (step === 'invoice') {
+    return (
+      _react2.default.createElement('div', { className: "min-h-screen bg-gray-50 p-4"  ,}
+        , _react2.default.createElement('div', { className: "max-w-2xl mx-auto" ,}
+          , _react2.default.createElement('button', { onClick: () => setStep('schedule'), className: "flex items-center gap-1 text-gray-600 text-sm mb-4"     ,}
+            , _react2.default.createElement(_lucidereact.ArrowLeft, { size: 16,} ), " 返回確認表"
+          )
+          , _react2.default.createElement('h1', { className: "text-xl font-bold text-gray-800 mb-1 flex items-center gap-2"      ,}
+            , _react2.default.createElement(_lucidereact.ClipboardList, { size: 22,} ), " 出 Invoice"
+          )
+          , _react2.default.createElement('p', { className: "text-sm text-gray-500 mb-6"  ,}, "根據已確認嘅 " , confirmedDates.length, " 堂出單" )
+
+          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
+            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm"   ,}, "Invoice 資料" )
+            , _react2.default.createElement('div', { className: "grid grid-cols-3 gap-3"  ,}
+              , _react2.default.createElement('input', {
+                type: "text",
+                placeholder: "Invoice 編號" ,
+                value: invoiceInfo.invoiceNo,
+                onChange: (e) => setInvoiceInfo({ ...invoiceInfo, invoiceNo: e.target.value }),
+                className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
+              )
+              , _react2.default.createElement('input', {
+                type: "date",
+                value: invoiceInfo.issueDate,
+                onChange: (e) => setInvoiceInfo({ ...invoiceInfo, issueDate: e.target.value }),
+                className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
+              )
+              , _react2.default.createElement('input', {
+                type: "date",
+                value: invoiceInfo.dueDate,
+                onChange: (e) => setInvoiceInfo({ ...invoiceInfo, dueDate: e.target.value }),
+                className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
+              )
+            )
+            , _react2.default.createElement('p', { className: "text-xs text-gray-400 mt-2"  ,}, "編號 / 發出日期 / 繳費限期"    )
+          )
+
+          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
+            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm"   ,}, "已確認課堂（", confirmedDates.length, " 堂）" )
+            , _react2.default.createElement('div', { className: "space-y-1",}
+              , confirmedDates.map((d) => (
+                _react2.default.createElement('div', { key: d.id, className: "flex justify-between text-sm py-1 border-b border-gray-100"     ,}
+                  , _react2.default.createElement('span', null, formatDate(d.date))
+                  , _react2.default.createElement('span', null, "$", classInfo.feePerSession || 0)
+                )
+              ))
+            )
+            , _react2.default.createElement('div', { className: "flex justify-between font-medium text-sm mt-2 pt-2 border-t"      ,}
+              , _react2.default.createElement('span', null, "課堂小計")
+              , _react2.default.createElement('span', null, "$", totalSessions)
+            )
+          )
+
+          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
+            , _react2.default.createElement('div', { className: "flex justify-between items-center mb-3"   ,}
+              , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 text-sm"  ,}, "其他項目（衫、裝備等）")
+              , _react2.default.createElement('button', { onClick: addExtra, className: "flex items-center gap-1 text-blue-600 text-sm"    ,}
+                , _react2.default.createElement(_lucidereact.Plus, { size: 16,} ), " 加項目"
+              )
+            )
+            , _react2.default.createElement('div', { className: "space-y-2",}
+              , extras.map((extra) => (
+                _react2.default.createElement('div', { key: extra.id, className: "flex items-center gap-2"  ,}
+                  , _react2.default.createElement('input', {
+                    type: "text",
+                    placeholder: "項目（例：隊衫 x1）" ,
+                    value: extra.description,
+                    onChange: (e) => updateExtra(extra.id, 'description', e.target.value),
+                    className: "border border-gray-300 rounded px-2 py-1.5 text-sm flex-1"      ,}
+                  )
+                  , _react2.default.createElement('div', { className: "flex items-center" ,}
+                    , _react2.default.createElement('span', { className: "text-sm text-gray-500 mr-1"  ,}, "$")
+                    , _react2.default.createElement('input', {
+                      type: "number",
+                      placeholder: "金額",
+                      value: extra.amount,
+                      onChange: (e) => updateExtra(extra.id, 'amount', e.target.value),
+                      className: "border border-gray-300 rounded px-2 py-1.5 text-sm w-20"      ,}
+                    )
+                  )
+                  , _react2.default.createElement('button', { onClick: () => removeExtra(extra.id), className: "text-red-400 hover:text-red-600" ,}
+                    , _react2.default.createElement(_lucidereact.Trash2, { size: 16,} )
+                  )
+                )
+              ))
+              , extras.length === 0 && _react2.default.createElement('p', { className: "text-sm text-gray-400" ,}, "未有其他項目")
+            )
+          )
+
+          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
+            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm"   ,}, "備註")
+            , _react2.default.createElement('textarea', {
+              placeholder: "自訂備註...",
+              value: invoiceInfo.notes,
+              onChange: (e) => setInvoiceInfo({ ...invoiceInfo, notes: e.target.value }),
+              className: "border border-gray-300 rounded px-3 py-2 text-sm w-full h-20 resize-none"        ,}
+            )
+          )
+
+          , _react2.default.createElement('div', { className: "bg-gray-800 text-white rounded-lg p-4 mb-4 flex justify-between items-center"       ,}
+            , _react2.default.createElement('span', null, "總計")
+            , _react2.default.createElement('span', { className: "text-xl font-bold" ,}, "$", grandTotal)
+          )
+
+          , _react2.default.createElement('button', {
+            onClick: () => setStep('invoicePreview'),
+            className: "w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700"      ,}
+, "預覽 Invoice →"
+
+          )
+        )
+      )
+    );
+  }
+
+  // Invoice Preview
+  if (step === 'invoicePreview') {
+    return (
+      _react2.default.createElement('div', { className: "min-h-screen bg-gray-100 p-4"  ,}
+        , _react2.default.createElement('div', { className: "max-w-2xl mx-auto mb-4 flex gap-2"    ,}
+          , _react2.default.createElement('button', { onClick: () => setStep('invoice'), className: "flex items-center gap-1 bg-gray-600 text-white px-4 py-2 rounded text-sm"        ,}
+            , _react2.default.createElement(_lucidereact.ArrowLeft, { size: 16,} ), " 返回編輯"
+          )
+        )
+        , _react2.default.createElement('div', { className: "max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-8"     ,}
+          /* Header */
+          , _react2.default.createElement('div', { className: "border-b-2 border-gray-800 pb-4 mb-6"   ,}
+            , _react2.default.createElement('div', { className: "flex justify-between items-start"  ,}
+              , _react2.default.createElement('div', null
+                , _react2.default.createElement('h1', { className: "text-2xl font-bold text-gray-800"  ,}, businessInfo.name || '教練名稱')
+                , businessInfo.phone && _react2.default.createElement('p', { className: "text-sm text-gray-500 mt-1"  ,}, "📞 " , businessInfo.phone)
+              )
+              , _react2.default.createElement('div', { className: "text-right",}
+                , _react2.default.createElement('span', { className: "text-xs font-semibold text-gray-400 uppercase"   ,}, "INVOICE")
+                , _react2.default.createElement('p', { className: "text-sm font-medium" ,}, "#", invoiceInfo.invoiceNo || '001')
+              )
+            )
+          )
+
+          /* Info */
+          , _react2.default.createElement('div', { className: "grid grid-cols-2 gap-6 mb-6"   ,}
+            , _react2.default.createElement('div', null
+              , _react2.default.createElement('h3', { className: "text-xs font-semibold text-gray-400 uppercase mb-1"    ,}, "收費對象")
+              , _react2.default.createElement('p', { className: "text-sm font-medium" ,}, clientInfo.parentName || '-')
+              , _react2.default.createElement('p', { className: "text-sm text-gray-600" ,}, "學生：", clientInfo.studentName || '-')
+              , clientInfo.phone && _react2.default.createElement('p', { className: "text-sm text-gray-600" ,}, "電話：", clientInfo.phone)
+            )
+            , _react2.default.createElement('div', { className: "text-right",}
+              , _react2.default.createElement('p', { className: "text-sm",}, _react2.default.createElement('span', { className: "text-gray-500",}, "發出日期："), invoiceInfo.issueDate)
+              , invoiceInfo.dueDate && _react2.default.createElement('p', { className: "text-sm",}, _react2.default.createElement('span', { className: "text-gray-500",}, "繳費限期："), invoiceInfo.dueDate)
+              , _react2.default.createElement('p', { className: "text-sm",}, _react2.default.createElement('span', { className: "text-gray-500",}, "班別："), classInfo.className || '-')
+              , _react2.default.createElement('p', { className: "text-sm",}, _react2.default.createElement('span', { className: "text-gray-500",}, "月份："), classInfo.month || '-')
+            )
+          )
+
+          /* Sessions */
+          , _react2.default.createElement('div', { className: "mb-6",}
+            , _react2.default.createElement('table', { className: "w-full text-sm" ,}
+              , _react2.default.createElement('thead', null
+                , _react2.default.createElement('tr', { className: "border-b-2 border-gray-300" ,}
+                  , _react2.default.createElement('th', { className: "text-left py-2 text-gray-600"  ,}, "日期")
+                  , _react2.default.createElement('th', { className: "text-right py-2 text-gray-600"  ,}, "費用")
+                )
+              )
+              , _react2.default.createElement('tbody', null
+                , confirmedDates.map((d) => (
+                  _react2.default.createElement('tr', { key: d.id, className: "border-b border-gray-100" ,}
+                    , _react2.default.createElement('td', { className: "py-2",}, formatDate(d.date))
+                    , _react2.default.createElement('td', { className: "text-right py-2" ,}, "$", classInfo.feePerSession || 0)
+                  )
+                ))
+              )
+              , _react2.default.createElement('tfoot', null
+                , _react2.default.createElement('tr', { className: "border-t border-gray-300" ,}
+                  , _react2.default.createElement('td', { className: "py-2 font-medium" ,}, "課堂小計（", confirmedDates.length, " 堂）" )
+                  , _react2.default.createElement('td', { className: "text-right py-2 font-medium"  ,}, "$", totalSessions)
+                )
+              )
+            )
+          )
+
+          /* Extras */
+          , extras.length > 0 && (
+            _react2.default.createElement('div', { className: "mb-6",}
+              , _react2.default.createElement('table', { className: "w-full text-sm" ,}
+                , _react2.default.createElement('thead', null
+                  , _react2.default.createElement('tr', { className: "border-b border-gray-300" ,}
+                    , _react2.default.createElement('th', { className: "text-left py-2 text-gray-600"  ,}, "其他項目")
+                    , _react2.default.createElement('th', { className: "text-right py-2 text-gray-600"  ,}, "金額")
+                  )
+                )
+                , _react2.default.createElement('tbody', null
+                  , extras.map((e) => (
+                    _react2.default.createElement('tr', { key: e.id, className: "border-b border-gray-100" ,}
+                      , _react2.default.createElement('td', { className: "py-2",}, e.description || '-')
+                      , _react2.default.createElement('td', { className: "text-right py-2" ,}, "$", e.amount || 0)
+                    )
+                  ))
+                )
+                , _react2.default.createElement('tfoot', null
+                  , _react2.default.createElement('tr', { className: "border-t border-gray-300" ,}
+                    , _react2.default.createElement('td', { className: "py-2 font-medium" ,}, "其他小計")
+                    , _react2.default.createElement('td', { className: "text-right py-2 font-medium"  ,}, "$", totalExtras)
+                  )
+                )
+              )
+            )
+          )
+
+          /* Total */
+          , _react2.default.createElement('div', { className: "bg-gray-800 text-white rounded-lg p-4 flex justify-between items-center mb-6"       ,}
+            , _react2.default.createElement('span', { className: "text-lg font-semibold" ,}, "應繳總額")
+            , _react2.default.createElement('span', { className: "text-2xl font-bold" ,}, "$", grandTotal)
+          )
+
+          /* Payment with QR Codes */
+          , _react2.default.createElement('div', { className: "bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4"     ,}
+            , _react2.default.createElement('h3', { className: "text-sm font-semibold text-blue-800 mb-3"   ,}, "💰 付款方式" )
+
+            , (qrImages.payme || qrImages.fps) ? (
+              _react2.default.createElement('div', { className: "grid grid-cols-2 gap-4 mb-3"   ,}
+                , qrImages.payme && (
+                  _react2.default.createElement('div', { className: "text-center",}
+                    , _react2.default.createElement('p', { className: "text-xs font-medium text-blue-700 mb-2"   ,}, "PayMe")
+                    , _react2.default.createElement('img', { src: qrImages.payme, alt: "PayMe QR" , className: "w-full h-40 object-contain bg-white rounded border border-blue-100 p-1"       ,} )
+                    , businessInfo.payme && _react2.default.createElement('p', { className: "text-xs text-blue-600 mt-1"  ,}, businessInfo.payme)
+                  )
+                )
+                , qrImages.fps && (
+                  _react2.default.createElement('div', { className: "text-center",}
+                    , _react2.default.createElement('p', { className: "text-xs font-medium text-blue-700 mb-2"   ,}, "FPS 轉數快" )
+                    , _react2.default.createElement('img', { src: qrImages.fps, alt: "FPS QR" , className: "w-full h-40 object-contain bg-white rounded border border-blue-100 p-1"       ,} )
+                    , businessInfo.fps && _react2.default.createElement('p', { className: "text-xs text-blue-600 mt-1"  ,}, "ID: " , businessInfo.fps)
+                  )
+                )
+              )
+            ) : (
+              _react2.default.createElement('div', { className: "text-sm text-blue-900" ,}
+                , businessInfo.payme && _react2.default.createElement('p', null, "PayMe：", businessInfo.payme)
+                , businessInfo.fps && _react2.default.createElement('p', null, "FPS：", businessInfo.fps)
+                , !businessInfo.payme && !businessInfo.fps && _react2.default.createElement('p', null, "PayMe / FPS（請聯絡教練取得付款資料）"  )
+              )
+            )
+
+            , invoiceInfo.dueDate && (
+              _react2.default.createElement('p', { className: "text-sm text-blue-800 font-medium mt-3 pt-3 border-t border-blue-200"      ,}, "⏰ 請於 "  , invoiceInfo.dueDate, " 前繳交" )
+            )
+          )
+
+          /* Policy */
+          , _react2.default.createElement('div', { className: "bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4"     ,}
+            , _react2.default.createElement('h3', { className: "text-xs font-semibold text-gray-600 mb-2"   ,}, "📋 收費政策" )
+            , _react2.default.createElement('div', { className: "text-xs text-gray-600 space-y-1"  ,}
+              , _react2.default.createElement('p', null, "• 場地預約後不設退款，教練需預早安排預訂" )
+              , _react2.default.createElement('p', null, "• 繳交學費時請假 → 獲堂數扣減，不設補堂"   )
+              , _react2.default.createElement('p', null, "• 繳交學費後請假（如病假）→ 獲半數退款，不設補堂"  )
+            )
+          )
+
+          /* Notes */
+          , invoiceInfo.notes && (
+            _react2.default.createElement('div', { className: "bg-gray-50 rounded p-3 text-sm text-gray-600 mb-4"     ,}
+              , _react2.default.createElement('p', { className: "font-medium text-gray-700 mb-1"  ,}, "備註：")
+              , _react2.default.createElement('p', { className: "whitespace-pre-wrap",}, invoiceInfo.notes)
+            )
+          )
+
+          , _react2.default.createElement('div', { className: "text-center mt-6 text-sm text-gray-400"   ,}, "有其他問題，都可以隨時問我 👌🏻"
+
+          )
+        )
+      )
+    );
+  }
+
+  return null;
+} exports.default = InvoiceSystem;
+</script></head>
+  <body>
+  
+
+<div id="preview-app"></div></body></html>
