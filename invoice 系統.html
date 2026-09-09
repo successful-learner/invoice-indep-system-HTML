@@ -1,708 +1,2588 @@
-<!DOCTYPE html><html><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;"><meta http-equiv="x-dns-prefetch-control" content="off"><script src="https://puc.poecdn.net/authenticated_preview_page/standard.3ef2c256959faf5a756d.js"></script>
-    <meta charset="utf-8">
-    <title>Poe</title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-  <script src="https://puc.poecdn.net/authenticated_preview_page/disableWebRTC.9710cebe07429a9e8e06.js"></script><meta name="x-poe-allow-downloads" content="true"><meta name="x-poe-datastore-behavior" content="disabled"><script src="https://puc.poecdn.net/authenticated_preview_page/tw.50ec1b0612bf5b0c30a5.js"></script><script src="https://puc.poecdn.net/authenticated_preview_page/deps.faccd16000d314dc16d5.js"></script><script src="https://puc.poecdn.net/authenticated_preview_page/exports.b0f0f482cdeb5302b0b9.js"></script><script src="https://puc.poecdn.net/authenticated_preview_page/renderer.75c73ae6b4235f62945a.js"></script><script>Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _react = require('react'); var _react2 = _interopRequireDefault(_react);
-var _lucidereact = require('lucide-react');
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="x-poe-allow-downloads" content="true">
+  <title>課堂收費系統</title>
 
- function InvoiceSystem() {
-  const [step, setStep] = _react.useState.call(void 0, 'setup');
+  <style>
+    /* 保留原本白底、灰字、藍綠按鈕、圓角卡片的視覺方向 */
+    * { box-sizing: border-box; }
 
-  const [businessInfo, setBusinessInfo] = _react.useState.call(void 0, {
-    name: '',
-    phone: '',
-    payme: '',
-    fps: '',
-  });
+    :root {
+      font-family:
+        system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      color: #1f2937;
+      background: #f9fafb;
+      font-synthesis: none;
+    }
 
-  const [qrImages, setQrImages] = _react.useState.call(void 0, {
-    payme: null,
-    fps: null,
-  });
+    body { margin: 0; }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .6; }
+    h1, h2, h3, p { margin: 0; }
+    img { display: block; max-width: 100%; }
+    input, textarea, select { min-width: 0; }
+    a { color: inherit; }
 
-  const paymeInputRef = _react.useRef.call(void 0, null);
-  const fpsInputRef = _react.useRef.call(void 0, null);
+    :focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 3px;
+    }
 
-  const [clientInfo, setClientInfo] = _react.useState.call(void 0, {
-    parentName: '',
-    studentName: '',
-    phone: '',
-  });
+    .app {
+      min-height: 100vh;
+      padding: 16px;
+      background: #f9fafb;
+    }
 
-  const [classInfo, setClassInfo] = _react.useState.call(void 0, {
-    className: '',
-    feePerSession: '',
-    month: '',
-  });
+    .preview-bg { background: #f3f4f6; }
+    .container { max-width: 672px; margin: 0 auto; }
 
-  const [dates, setDates] = _react.useState.call(void 0, []);
-  const [newDate, setNewDate] = _react.useState.call(void 0, '');
+    .page-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      line-height: 28px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
 
-  const [extras, setExtras] = _react.useState.call(void 0, []);
+    .subtitle {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
 
-  const [invoiceInfo, setInvoiceInfo] = _react.useState.call(void 0, {
-    invoiceNo: '',
-    issueDate: new Date().toISOString().split('T')[0],
-    dueDate: '',
-    notes: '',
-  });
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow:
+        0 1px 3px rgb(0 0 0 / .10),
+        0 1px 2px rgb(0 0 0 / .06);
+    }
 
-  const handleImageUpload = (type, e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setQrImages(prev => ({ ...prev, [type]: reader.result }));
+    .card-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .stack > * + * { margin-top: 12px; }
+    .stack-sm > * + * { margin-top: 8px; }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .between { justify-content: space-between; }
+    .wrap { flex-wrap: wrap; }
+    .grow { flex: 1; min-width: 0; }
+
+    .field { display: block; min-width: 0; }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+
+    .input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      padding: 8px 12px;
+      color: #1f2937;
+      background: white;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .input::placeholder { color: #6b7280; opacity: 1; }
+
+    textarea.input {
+      min-height: 80px;
+      resize: vertical;
+      white-space: pre-wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      border-radius: 4px;
+      padding: 8px 12px;
+      font-size: 14px;
+      line-height: 20px;
+      text-decoration: none;
+    }
+
+    .btn-blue { color: white; background: #2563eb; }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-green { color: white; background: #16a34a; }
+    .btn-green:hover { background: #15803d; }
+    .btn-gray { color: white; background: #4b5563; }
+    .btn-gray:hover { background: #374151; }
+
+    .btn-link {
+      color: #2563eb;
+      background: transparent;
+      padding: 4px 0;
+    }
+
+    .btn-back {
+      color: #4b5563;
+      background: transparent;
+      padding: 0;
+    }
+
+    .btn-danger {
+      color: #b91c1c;
+      background: transparent;
+      padding: 6px;
+    }
+
+    .btn-wide {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+
+    .small { font-size: 14px; line-height: 20px; }
+    .tiny { font-size: 12px; line-height: 18px; }
+    .muted { color: #6b7280; }
+    .medium { font-weight: 500; }
+    .bold { font-weight: 600; }
+    .right { text-align: right; }
+    .center { text-align: center; }
+
+    .mb1 { margin-bottom: 4px; }
+    .mb2 { margin-bottom: 8px; }
+    .mb3 { margin-bottom: 12px; }
+    .mb4 { margin-bottom: 16px; }
+    .mb6 { margin-bottom: 24px; }
+    .mt1 { margin-top: 4px; }
+    .mt2 { margin-top: 8px; }
+    .mt3 { margin-top: 12px; }
+    .mt4 { margin-top: 16px; }
+    .mt6 { margin-top: 24px; }
+
+    .pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .break-text { overflow-wrap: anywhere; }
+
+    .date-edit {
+      background: #f9fafb;
+      border-radius: 4px;
+      padding: 12px;
+    }
+
+    .date-line {
+      padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .check-row:hover { background: #eff6ff; }
+
+    .check-row input {
+      width: 20px;
+      height: 20px;
+      margin: 1px 0 0;
+      flex: 0 0 auto;
+      accent-color: #16a34a;
+    }
+
+    .summary {
+      background: #f3f4f6;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .total {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: #1f2937;
+      color: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .total-value {
+      font-size: 24px;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .upload-box {
+      width: 100%;
+      height: 160px;
+      border: 2px dashed #d1d5db;
+      border-radius: 8px;
+      color: #6b7280;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .upload-box:hover {
+      border-color: #60a5fa;
+      color: #2563eb;
+    }
+
+    .qr-preview {
+      height: 160px;
+      width: 100%;
+      object-fit: contain;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background: #f9fafb;
+    }
+
+    .qr-holder { position: relative; }
+
+    .qr-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: #dc2626;
+      color: white;
+      border: 0;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+    }
+
+    .hidden { display: none !important; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .document {
+      max-width: 672px;
+      margin: 0 auto;
+      padding: 32px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 10px 15px -3px rgb(0 0 0 / .10);
+      overflow-wrap: anywhere;
+    }
+
+    .schedule-document { padding: 24px; }
+
+    .invoice-header {
+      border-bottom: 2px solid #1f2937;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    .business-name {
+      font-size: 24px;
+      line-height: 32px;
+      font-weight: 700;
+    }
+
+    .invoice-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .invoice-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      line-height: 21px;
+    }
+
+    .student-title {
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .student-section { margin-bottom: 24px; }
+
+    .fees {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .fees th, .fees td {
+      padding: 8px 0;
+      vertical-align: top;
+    }
+
+    .fees th {
+      text-align: left;
+      color: #4b5563;
+      font-weight: 600;
+      border-bottom: 2px solid #d1d5db;
+    }
+
+    .fees td { border-bottom: 1px solid #f3f4f6; }
+
+    .fees th:first-child, .fees td:first-child {
+      padding-right: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .fees th:last-child, .fees td:last-child {
+      text-align: right;
+    }
+
+    .fees .subtotal td {
+      border-top: 1px solid #d1d5db;
+      border-bottom: 0;
+      font-weight: 500;
+    }
+
+    .money {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .payment {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      color: #1e3a8a;
+    }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .payment-qr {
+      width: 100%;
+      height: 160px;
+      object-fit: contain;
+      padding: 4px;
+      border-radius: 4px;
+      border: 1px solid #dbeafe;
+      background: white;
+      margin-top: 8px;
+    }
+
+    .payment-due {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #bfdbfe;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .policy {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      line-height: 18px;
+      color: #4b5563;
+    }
+
+    .policy p + p { margin-top: 4px; }
+
+    .policy-warning {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #78350f;
+      padding: 12px;
+    }
+
+    .notes {
+      background: #f9fafb;
+      border-radius: 4px;
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      line-height: 21px;
+      color: #4b5563;
+    }
+
+    .schedule-heading {
+      text-align: center;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+    }
+
+    .schedule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 12px;
+      background: #f9fafb;
+      border-radius: 4px;
+    }
+
+    .check-box {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #9ca3af;
+      border-radius: 4px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      color: #15803d;
+    }
+
+    .extra-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 108px 32px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid #e5e7eb;
+      margin: 16px 0;
+    }
+
+    .error {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+
+    .print-hint {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 18px;
+      color: #4b5563;
+      margin-top: 12px;
+    }
+
+    /* 只調整細螢幕輸入，不改 PDF 欄位結構 */
+    @media screen and (max-width: 480px) {
+      .grid3 { grid-template-columns: 1fr; }
+      .document { padding: 20px; }
+      .invoice-meta { gap: 12px; }
+      .business-name { font-size: 21px; line-height: 28px; }
+      .total-value { font-size: 21px; }
+      .payment-grid { gap: 10px; }
+      .extra-row {
+        grid-template-columns: minmax(0, 1fr) 90px 28px;
+      }
+    }
+
+    /*
+      PDF / 列印：
+      - 只印文件，不印按鈕及編輯頁
+      - 不設固定高度，不用 overflow:hidden 裁走內容
+      - 課堂列及 QR 儘量避免跨頁切開
+      - 學生明細可自然延續到下一頁
+    */
+    @page {
+      size: A4 portrait;
+      margin: 16mm;
+    }
+
+    @media print {
+      html, body, #root {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+        width: auto !important;
+      }
+
+      body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .no-print { display: none !important; }
+
+      .app {
+        min-height: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+      }
+
+      .document {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+
+      .invoice-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 24px !important;
+      }
+
+      .payment-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+
+      .fees thead { display: table-header-group; }
+
+      .fees tr,
+      .keep,
+      .schedule-item,
+      .payment-method,
+      .total {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .student-title, h2, h3 {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      .student-section {
+        break-inside: auto;
+      }
+
+      .pre, p {
+        orphans: 3;
+        widows: 3;
+      }
+
+      .total {
+        background: #1f2937 !important;
+        color: white !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .payment-qr {
+        width: 42mm;
+        max-width: 100%;
+        height: 42mm;
+        margin-left: auto;
+        margin-right: auto;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@19.2.7",
+        "react-dom/client": "https://esm.sh/react-dom@19.2.7/client?external=react"
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <div id="root">
+    <p style="padding:24px">
+      正在載入課堂收費系統……
+      如一直停留於此，請檢查網絡，並使用獨立瀏覽器開啟。
+    </p>
+  </div>
+
+  <noscript>此系統需要啟用 JavaScript。</noscript>
+
+  <script type="module">
+    import React, {
+      useState, useRef, useEffect
+    } from "react";
+
+    import { createRoot } from "react-dom/client";
+
+    const h = React.createElement;
+    const Fragment = React.Fragment;
+
+    const box = (className, ...children) =>
+      h("div", { className }, ...children);
+
+    const text = (className, ...children) =>
+      h("p", { className }, ...children);
+
+    let sequence = 0;
+
+    function uid() {
+      sequence += 1;
+      return (
+        Date.now().toString(36) + "-" +
+        Math.random().toString(36).slice(2, 9) + "-" +
+        sequence
+      );
+    }
+
+    function localToday() {
+      const d = new Date();
+      return [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, "0"),
+        String(d.getDate()).padStart(2, "0")
+      ].join("-");
+    }
+
+    function validDate(value) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return false;
+
+      const d = new Date(value + "T12:00:00");
+
+      return (
+        !Number.isNaN(d.getTime()) &&
+        d.getFullYear() === Number(value.slice(0, 4)) &&
+        d.getMonth() + 1 === Number(value.slice(5, 7)) &&
+        d.getDate() === Number(value.slice(8, 10))
+      );
+    }
+
+    function formatDate(value) {
+      if (!validDate(value)) return "-";
+
+      const d = new Date(value + "T12:00:00");
+      const days = ["日", "一", "二", "三", "四", "五", "六"];
+
+      return (
+        d.getFullYear() + "/" +
+        (d.getMonth() + 1) + "/" +
+        d.getDate() + " (" + days[d.getDay()] + ")"
+      );
+    }
+
+    /*
+      金額用整數「分」計算。
+      拒絕三位小數、科學記數法或超出此小型工具範圍的金額。
+    */
+    function parseCents(value) {
+      const str = String(value ?? "").trim();
+      if (!/^-?\d+(?:\.\d{1,2})?$/.test(str)) return NaN;
+
+      const negative = str.startsWith("-");
+      const unsigned = negative ? str.slice(1) : str;
+      const [whole, fraction = ""] = unsigned.split(".");
+
+      const result =
+        Number(whole) * 100 +
+        Number(fraction.padEnd(2, "0"));
+
+      if (!Number.isSafeInteger(result) || result > 999999999) {
+        return NaN;
+      }
+
+      return negative ? -result : result;
+    }
+
+    function centsOrZero(value) {
+      const result = parseCents(value);
+      return Number.isFinite(result) ? result : 0;
+    }
+
+    function money(cents) {
+      const safe = Number.isFinite(cents) ? cents : 0;
+      const amount = (Math.abs(safe) / 100).toLocaleString("en-HK", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      return (safe < 0 ? "-$" : "$") + amount;
+    }
+
+    function newStudent() {
+      return {
+        id: uid(),
+        studentName: "",
+        parentName: "",
+        phone: "",
+        className: "",
+        feePerSession: "",
+        month: "",
+        defaultTime: "",
+        classNotes: "",
+        dates: [],
+        newDate: ""
       };
-      reader.readAsDataURL(file);
     }
-  };
 
-  const removeImage = (type) => {
-    setQrImages(prev => ({ ...prev, [type]: null }));
-  };
-
-  const addDate = () => {
-    if (newDate) {
-      setDates([...dates, { id: Date.now(), date: newDate, confirmed: false }]);
-      setNewDate('');
+    function sortedDates(student, onlyConfirmed = false) {
+      return student.dates
+        .filter(d => !onlyConfirmed || d.confirmed)
+        .slice()
+        .sort((a, b) =>
+          a.date.localeCompare(b.date) ||
+          a.time.localeCompare(b.time)
+        );
     }
-  };
 
-  const removeDate = (id) => {
-    setDates(dates.filter(d => d.id !== id));
-  };
+    function sessionCents(student, date) {
+      const base = centsOrZero(student.feePerSession);
 
-  const toggleConfirm = (id) => {
-    setDates(dates.map(d => d.id === id ? { ...d, confirmed: !d.confirmed } : d));
-  };
+      if (date.mode === "half") {
+        // 半價按每堂四捨五入到最接近的一分。
+        return Math.round(base / 2);
+      }
 
-  const addExtra = () => {
-    setExtras([...extras, { id: Date.now(), description: '', amount: '' }]);
-  };
+      if (date.mode === "deduct") {
+        return base - centsOrZero(date.discount);
+      }
 
-  const removeExtra = (id) => {
-    setExtras(extras.filter(e => e.id !== id));
-  };
+      return base;
+    }
 
-  const updateExtra = (id, field, value) => {
-    setExtras(extras.map(e => e.id === id ? { ...e, [field]: value } : e));
-  };
+    function studentSubtotal(student) {
+      return sortedDates(student, true).reduce(
+        (sum, date) => sum + sessionCents(student, date), 0
+      );
+    }
 
-  const confirmedDates = dates.filter(d => d.confirmed);
-  const totalSessions = confirmedDates.length * (parseFloat(classInfo.feePerSession) || 0);
-  const totalExtras = extras.reduce((sum, e) => sum + (parseFloat(e.amount) || 0), 0);
-  const grandTotal = totalSessions + totalExtras;
+    function adjustmentText(student, date) {
+      const base = centsOrZero(student.feePerSession);
+      const actual = sessionCents(student, date);
 
-  const formatDate = (dateStr) => {
-    if (!dateStr) return '-';
-    const d = new Date(dateStr);
-    const days = ['日', '一', '二', '三', '四', '五', '六'];
-    return `${d.getDate()}/${d.getMonth() + 1} (${days[d.getDay()]})`;
-  };
+      if (date.mode === "half") {
+        return "半堂／半價：原價 " + money(base) +
+          "，扣減 " + money(base - actual);
+      }
 
-  // Step 1: Setup
-  if (step === 'setup') {
-    return (
-      _react2.default.createElement('div', { className: "min-h-screen bg-gray-50 p-4"  ,}
-        , _react2.default.createElement('div', { className: "max-w-2xl mx-auto" ,}
-          , _react2.default.createElement('h1', { className: "text-xl font-bold text-gray-800 mb-1 flex items-center gap-2"      ,}
-            , _react2.default.createElement(_lucidereact.FileText, { size: 22,} ), " 課堂收費系統"
+      if (date.mode === "deduct") {
+        return "原價 " + money(base) +
+          "，扣減 " + money(centsOrZero(date.discount));
+      }
+
+      return "";
+    }
+
+    function Icon({ name, size = 16 }) {
+      const paths = {
+        file: [
+          "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z",
+          "M14 2v6h6", "M8 13h8", "M8 17h6"
+        ],
+        plus: ["M12 5v14", "M5 12h14"],
+        left: ["M19 12H5", "m12 19-7-7 7-7"],
+        right: ["M5 12h14", "m12 5 7 7-7 7"],
+        check: ["m5 12 4 4L19 6"],
+        trash: [
+          "M3 6h18", "M9 6V4h6v2",
+          "M5 6l1 14h12l1-14", "M10 10v6", "M14 10v6"
+        ],
+        upload: [
+          "M12 16V3", "m7 8 5-5 5 5",
+          "M4 16v5h16v-5"
+        ],
+        calendar: [
+          "M8 2v4", "M16 2v4", "M3 10h18",
+          "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"
+        ]
+      };
+
+      return h(
+        "svg",
+        {
+          width: size,
+          height: size,
+          viewBox: "0 0 24 24",
+          fill: "none",
+          stroke: "currentColor",
+          strokeWidth: 2,
+          strokeLinecap: "round",
+          strokeLinejoin: "round",
+          "aria-hidden": "true",
+          style: { flexShrink: 0 }
+        },
+        (paths[name] || paths.file).map((d, i) =>
+          h("path", { d, key: i })
+        )
+      );
+    }
+
+    function button(label, onClick, color = "blue", options = {}) {
+      const {
+        icon,
+        wide = false,
+        className = "",
+        ...rest
+      } = options;
+
+      return h(
+        "button",
+        {
+          type: "button",
+          onClick,
+          className:
+            "btn btn-" + color +
+            (wide ? " btn-wide" : "") +
+            (className ? " " + className : ""),
+          ...rest
+        },
+        icon && h(Icon, { name: icon }),
+        label
+      );
+    }
+
+    function Field({
+      label, value, onChange,
+      type = "text", visible = false, ...attributes
+    }) {
+      return h(
+        "label",
+        { className: "field" },
+        h(
+          "span",
+          { className: visible ? "field-label" : "sr-only" },
+          label
+        ),
+        h("input", {
+          ...attributes,
+          type,
+          value,
+          className: "input",
+          placeholder: attributes.placeholder ?? label,
+          onChange: e => onChange(e.target.value)
+        })
+      );
+    }
+
+    const field = (label, value, onChange, attributes = {}) =>
+      h(Field, { label, value, onChange, ...attributes });
+
+    function memoField(label, value, onChange, placeholder = label) {
+      return h(
+        "label",
+        { className: "field" },
+        h("span", { className: "sr-only" }, label),
+        h("textarea", {
+          className: "input",
+          value,
+          placeholder,
+          onChange: e => onChange(e.target.value)
+        })
+      );
+    }
+
+    function Card({ title, action, children }) {
+      return box(
+        "card",
+        box(
+          "card-heading",
+          h("h2", { className: "card-title" }, title),
+          action
+        ),
+        children
+      );
+    }
+
+    function Policy({ schedule = false }) {
+      return box(
+        "policy" + (schedule ? " policy-warning" : ""),
+        h(
+          "h3",
+          { className: "tiny bold mb2" },
+          schedule ? "⚠️ 留意事項" : "📋 收費政策"
+        ),
+        text("", "• 場地預約後不設退款，教練需預早安排預訂"),
+        text("", "• 繳交學費時請假 → 獲堂數扣減，不設補堂"),
+        text("", "• 繳交學費後請假（如病假）→ 獲半數退款，不設補堂"),
+        schedule &&
+          text("", "• 確認後所選堂數將會出Invoice，請於上堂前繳交")
+      );
+    }
+
+    function SessionDescription({ student, date }) {
+      const adjustment = adjustmentText(student, date);
+
+      return box(
+        "",
+        text("", formatDate(date.date)),
+        date.time && text("tiny muted mt1", "時間：" + date.time),
+        adjustment && text("tiny muted mt1", adjustment),
+        date.note && text("tiny muted pre mt1", date.note)
+      );
+    }
+
+    function FeesTable({ student }) {
+      const selected = sortedDates(student, true);
+
+      return h(
+        "table",
+        { className: "fees" },
+        h(
+          "colgroup",
+          null,
+          h("col", { style: { width: "68%" } }),
+          h("col", { style: { width: "32%" } })
+        ),
+        h(
+          "thead",
+          null,
+          h(
+            "tr",
+            null,
+            h("th", { scope: "col" }, "日期"),
+            h("th", { scope: "col" }, "費用")
           )
-          , _react2.default.createElement('p', { className: "text-sm text-gray-500 mb-6"  ,}, "設定好資料 → 出確認表 → 出Invoice"    )
-
-          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
-            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm"   ,}, "你的資料")
-            , _react2.default.createElement('div', { className: "space-y-3",}
-              , _react2.default.createElement('input', {
-                type: "text",
-                placeholder: "品牌 / 教練名稱"  ,
-                value: businessInfo.name,
-                onChange: (e) => setBusinessInfo({ ...businessInfo, name: e.target.value }),
-                className: "border border-gray-300 rounded px-3 py-2 text-sm w-full"      ,}
-              )
-              , _react2.default.createElement('input', {
-                type: "text",
-                placeholder: "聯絡電話",
-                value: businessInfo.phone,
-                onChange: (e) => setBusinessInfo({ ...businessInfo, phone: e.target.value }),
-                className: "border border-gray-300 rounded px-3 py-2 text-sm w-full"      ,}
-              )
-              , _react2.default.createElement('div', { className: "grid grid-cols-2 gap-3"  ,}
-                , _react2.default.createElement('input', {
-                  type: "text",
-                  placeholder: "PayMe 號碼/連結" ,
-                  value: businessInfo.payme,
-                  onChange: (e) => setBusinessInfo({ ...businessInfo, payme: e.target.value }),
-                  className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
+        ),
+        h(
+          "tbody",
+          null,
+          selected.length === 0
+            ? h(
+                "tr",
+                null,
+                h(
+                  "td",
+                  { colSpan: 2 },
+                  "未有確認課堂，本學生課堂費用為 $0.00"
                 )
-                , _react2.default.createElement('input', {
-                  type: "text",
-                  placeholder: "FPS 識別碼" ,
-                  value: businessInfo.fps,
-                  onChange: (e) => setBusinessInfo({ ...businessInfo, fps: e.target.value }),
-                  className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
+              )
+            : selected.map(date =>
+                h(
+                  "tr",
+                  { key: date.id },
+                  h("td", null,
+                    h(SessionDescription, { student, date })
+                  ),
+                  h(
+                    "td",
+                    { className: "money" },
+                    money(sessionCents(student, date))
+                  )
+                )
+              ),
+          h(
+            "tr",
+            { className: "subtotal" },
+            h(
+              "td", null,
+              "課堂小計（" + selected.length + " 堂）"
+            ),
+            h(
+              "td",
+              { className: "money" },
+              money(studentSubtotal(student))
+            )
+          )
+        )
+      );
+    }
+
+    function ExtraTable({ extras, total }) {
+      return h(
+        "table",
+        { className: "fees" },
+        h(
+          "colgroup",
+          null,
+          h("col", { style: { width: "68%" } }),
+          h("col", { style: { width: "32%" } })
+        ),
+        h(
+          "thead",
+          null,
+          h(
+            "tr",
+            null,
+            h("th", { scope: "col" }, "其他項目"),
+            h("th", { scope: "col" }, "金額")
+          )
+        ),
+        h(
+          "tbody",
+          null,
+          extras.map(extra =>
+            h(
+              "tr",
+              { key: extra.id },
+              h("td", null, extra.description),
+              h(
+                "td",
+                { className: "money" },
+                money(centsOrZero(extra.amount))
+              )
+            )
+          ),
+          h(
+            "tr",
+            { className: "subtotal" },
+            h("td", null, "其他小計"),
+            h("td", { className: "money" }, money(total))
+          )
+        )
+      );
+    }
+
+    class ErrorBoundary extends React.Component {
+      constructor(props) {
+        super(props);
+        this.state = { failed: false };
+      }
+
+      static getDerivedStateFromError() {
+        return { failed: true };
+      }
+
+      componentDidCatch(error) {
+        console.error("Invoice application error:", error);
+      }
+
+      render() {
+        if (this.state.failed) {
+          return box(
+            "container",
+            box(
+              "error mt4",
+              "畫面出現錯誤。請勿立即關閉頁面；" +
+              "可先嘗試記錄現有資料，再重新開啟。此版本不會自動儲存草稿。"
+            )
+          );
+        }
+
+        return this.props.children;
+      }
+    }
+
+    function InvoiceSystem() {
+      const [step, setStep] = useState("setup");
+      const [error, setError] = useState("");
+      const [printing, setPrinting] = useState(false);
+      const [dirty, setDirty] = useState(false);
+
+      const [businessInfo, setBusinessInfo] = useState({
+        name: "", phone: "", payme: "", fps: ""
+      });
+
+      const [clientInfo, setClientInfo] = useState({
+        parentName: "", phone: ""
+      });
+
+      const [students, setStudents] = useState(() => [newStudent()]);
+      const [extras, setExtras] = useState([]);
+
+      const [invoiceInfo, setInvoiceInfo] = useState(() => ({
+        invoiceNo:
+          "INV-" + localToday().replaceAll("-", "") + "-" +
+          Math.random().toString(36).slice(2, 8).toUpperCase(),
+        issueDate: localToday(),
+        dueDate: "",
+        notes: ""
+      }));
+
+      const [qrImages, setQrImages] = useState({
+        payme: null, fps: null
+      });
+
+      const [uploading, setUploading] = useState({
+        payme: false, fps: false
+      });
+
+      const paymeInputRef = useRef(null);
+      const fpsInputRef = useRef(null);
+      const uploadTokens = useRef({ payme: 0, fps: 0 });
+      const errorRef = useRef(null);
+
+      const selectedCount = students.reduce(
+        (sum, s) => sum + s.dates.filter(d => d.confirmed).length,
+        0
+      );
+
+      const totalSessions = students.reduce(
+        (sum, s) => sum + studentSubtotal(s), 0
+      );
+
+      const totalExtras = extras.reduce(
+        (sum, e) => sum + centsOrZero(e.amount), 0
+      );
+
+      const grandTotal = totalSessions + totalExtras;
+
+      const isPreview =
+        step === "invoicePreview" || step === "schedulePreview";
+
+      useEffect(() => {
+        const onBeforeUnload = e => {
+          if (!dirty) return;
+          e.preventDefault();
+          e.returnValue = "";
+        };
+
+        window.addEventListener("beforeunload", onBeforeUnload);
+        return () =>
+          window.removeEventListener("beforeunload", onBeforeUnload);
+      }, [dirty]);
+
+      useEffect(() => {
+        if (error && errorRef.current) {
+          errorRef.current.focus();
+          errorRef.current.scrollIntoView({
+            block: "center", behavior: "smooth"
+          });
+        }
+      }, [error]);
+
+      useEffect(() => {
+        const type =
+          step === "schedulePreview" ? "課堂確認表" : "Invoice";
+
+        const filename = [
+          type,
+          clientInfo.parentName || "家長",
+          invoiceInfo.invoiceNo,
+          invoiceInfo.issueDate
+        ].join("_").replace(/[\\/:*?"<>|]/g, "-");
+
+        document.title = isPreview ? filename : "課堂收費系統";
+      }, [
+        step, isPreview, clientInfo.parentName,
+        invoiceInfo.invoiceNo, invoiceInfo.issueDate
+      ]);
+
+      function touch() {
+        setDirty(true);
+        setError("");
+      }
+
+      function changeBusiness(key, value) {
+        touch();
+        setBusinessInfo(prev => ({ ...prev, [key]: value }));
+      }
+
+      function changeClient(key, value) {
+        touch();
+        setClientInfo(prev => ({ ...prev, [key]: value }));
+      }
+
+      function changeInvoice(key, value) {
+        touch();
+        setInvoiceInfo(prev => ({ ...prev, [key]: value }));
+      }
+
+      function changeStudent(id, key, value) {
+        touch();
+        setStudents(prev =>
+          prev.map(s => s.id === id ? { ...s, [key]: value } : s)
+        );
+      }
+
+      function addStudent() {
+        touch();
+        setStudents(prev => [...prev, newStudent()]);
+      }
+
+      function removeStudent(id) {
+        if (students.length <= 1) return;
+
+        const student = students.find(s => s.id === id);
+        const name = student?.studentName || "此學生";
+
+        if (!window.confirm(
+          "確定刪除「" + name + "」及其所有課堂資料？"
+        )) return;
+
+        touch();
+        setStudents(prev => prev.filter(s => s.id !== id));
+      }
+
+      function addDate(student) {
+        if (!validDate(student.newDate)) {
+          setError("請先選擇有效課堂日期。");
+          return;
+        }
+
+        const time = student.defaultTime.trim();
+
+        if (student.dates.some(d =>
+          d.date === student.newDate && d.time.trim() === time
+        )) {
+          setError(
+            "此學生已有相同日期及時間。" +
+            "如同日有另一堂，請先修改預設時間再加入。"
+          );
+          return;
+        }
+
+        const newItem = {
+          id: uid(),
+          date: student.newDate,
+          time,
+          confirmed: false,
+          mode: "full",
+          discount: "",
+          note: ""
+        };
+
+        touch();
+        setStudents(prev => prev.map(s =>
+          s.id === student.id
+            ? { ...s, dates: [...s.dates, newItem], newDate: "" }
+            : s
+        ));
+      }
+
+      function changeDate(studentId, dateId, key, value) {
+        touch();
+
+        setStudents(prev => prev.map(s =>
+          s.id !== studentId ? s : {
+            ...s,
+            dates: s.dates.map(d =>
+              d.id !== dateId ? d : {
+                ...d,
+                [key]: value,
+                // 更改上課日期或時間後，需重新確認出席。
+                ...(
+                  key === "date" || key === "time"
+                    ? { confirmed: false }
+                    : {}
+                )
+              }
+            )
+          }
+        ));
+      }
+
+      function removeDate(studentId, dateId) {
+        touch();
+
+        setStudents(prev => prev.map(s =>
+          s.id !== studentId ? s : {
+            ...s,
+            dates: s.dates.filter(d => d.id !== dateId)
+          }
+        ));
+      }
+
+      function addExtra() {
+        touch();
+        setExtras(prev => [
+          ...prev,
+          { id: uid(), description: "", amount: "" }
+        ]);
+      }
+
+      function changeExtra(id, key, value) {
+        touch();
+        setExtras(prev => prev.map(e =>
+          e.id === id ? { ...e, [key]: value } : e
+        ));
+      }
+
+      function removeExtra(id) {
+        touch();
+        setExtras(prev => prev.filter(e => e.id !== id));
+      }
+
+      function removeImage(type) {
+        touch();
+        uploadTokens.current[type] += 1;
+        setUploading(prev => ({ ...prev, [type]: false }));
+        setQrImages(prev => ({ ...prev, [type]: null }));
+      }
+
+      async function uploadImage(type, event) {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file) return;
+
+        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+          setError("QR 圖片請使用 PNG、JPEG 或 WebP。");
+          return;
+        }
+
+        if (file.size > 3 * 1024 * 1024) {
+          setError("每張 QR 圖片請使用 3MB 以下檔案。");
+          return;
+        }
+
+        touch();
+
+        const token = ++uploadTokens.current[type];
+        setUploading(prev => ({ ...prev, [type]: true }));
+
+        try {
+          const dataURL = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error("圖片讀取失敗"));
+            reader.onabort = () => reject(new Error("圖片讀取已取消"));
+            reader.readAsDataURL(file);
+          });
+
+          const image = new Image();
+
+          await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () => reject(new Error("圖片無法顯示"));
+            image.src = dataURL;
+          });
+
+          if (
+            !image.naturalWidth || !image.naturalHeight ||
+            image.naturalWidth > 4096 || image.naturalHeight > 4096
+          ) {
+            throw new Error("圖片長寬請限制於 4096 像素內");
+          }
+
+          if (uploadTokens.current[type] === token) {
+            setQrImages(prev => ({ ...prev, [type]: dataURL }));
+          }
+        } catch (err) {
+          if (uploadTokens.current[type] === token) {
+            setError(err.message || "QR 圖片上載失敗。");
+          }
+        } finally {
+          if (uploadTokens.current[type] === token) {
+            setUploading(prev => ({ ...prev, [type]: false }));
+          }
+        }
+      }
+
+      function validateSetup() {
+        if (uploading.payme || uploading.fps) {
+          return "QR 圖片仍在讀取，請稍候。";
+        }
+
+        for (let i = 0; i < students.length; i++) {
+          const s = students[i];
+          const prefix = "學生 " + (i + 1) + "：";
+          const base = parseCents(s.feePerSession);
+
+          if (!s.studentName.trim()) {
+            return prefix + "請填學生姓名。";
+          }
+
+          if (!s.className.trim()) {
+            return prefix + "請填班名。";
+          }
+
+          if (!Number.isFinite(base) || base < 0) {
+            return prefix + "每堂費用須為有效非負金額，最多兩位小數。";
+          }
+
+          if (!s.dates.length) {
+            return prefix + "請至少加入一個課堂日期。";
+          }
+
+          const seen = new Set();
+
+          for (const date of s.dates) {
+            if (!validDate(date.date)) {
+              return prefix + "有無效課堂日期。";
+            }
+
+            const key = date.date + "|" + date.time.trim();
+
+            if (seen.has(key)) {
+              return prefix + "有重複日期及時間，請刪除或修改。";
+            }
+
+            seen.add(key);
+
+            if (date.mode === "deduct") {
+              const deduction = parseCents(date.discount);
+
+              if (
+                !Number.isFinite(deduction) ||
+                deduction < 0 ||
+                deduction > base
+              ) {
+                return prefix + formatDate(date.date) +
+                  " 的扣減額須介乎 $0.00 與原價之間，最多兩位小數。";
+              }
+            }
+          }
+        }
+
+        return "";
+      }
+
+      function validateInvoice() {
+        const setupError = validateSetup();
+        if (setupError) return setupError;
+
+        if (!businessInfo.name.trim()) {
+          return "請返回設定，填寫品牌／教練名稱。";
+        }
+
+        if (!clientInfo.parentName.trim()) {
+          return "請返回設定，填寫主要收費家長姓名。";
+        }
+
+        if (selectedCount === 0) {
+          return "請先在確認表剔選至少一堂，再出 Invoice。";
+        }
+
+        if (!invoiceInfo.invoiceNo.trim()) {
+          return "請填寫 Invoice 編號。";
+        }
+
+        if (!validDate(invoiceInfo.issueDate)) {
+          return "請填寫有效發出日期。";
+        }
+
+        if (
+          invoiceInfo.dueDate &&
+          (
+            !validDate(invoiceInfo.dueDate) ||
+            invoiceInfo.dueDate < invoiceInfo.issueDate
+          )
+        ) {
+          return "繳費限期須為有效日期，並不可早於發出日期。";
+        }
+
+        for (const extra of extras) {
+          if (!extra.description.trim()) {
+            return "其他項目有空白名稱，請填寫或刪除該項目。";
+          }
+
+          if (!Number.isFinite(parseCents(extra.amount))) {
+            return "其他項目的金額須有效，最多兩位小數。";
+          }
+        }
+
+        if (grandTotal < 0) {
+          return "應繳總額不可小於 $0.00，請檢查扣減及其他項目。";
+        }
+
+        return "";
+      }
+
+      function go(next) {
+        let message = "";
+
+        if (
+          next === "schedule" ||
+          next === "schedulePreview" ||
+          next === "invoice"
+        ) {
+          message = validateSetup();
+        }
+
+        if (next === "invoicePreview") {
+          message = validateInvoice();
+        }
+
+        if (message) {
+          setError(message);
+          return;
+        }
+
+        setError("");
+        setStep(next);
+        window.scrollTo({ top: 0 });
+      }
+
+      async function printDocument() {
+        const message =
+          step === "invoicePreview"
+            ? validateInvoice()
+            : validateSetup();
+
+        if (message) {
+          setError(message);
+          return;
+        }
+
+        setPrinting(true);
+        setError("");
+
+        try {
+          if (document.fonts?.ready) {
+            await document.fonts.ready;
+          }
+
+          const images = Array.from(
+            document.querySelectorAll("#document img")
+          );
+
+          await Promise.all(images.map(async img => {
+            if (img.decode) {
+              await img.decode();
+            } else if (!img.complete) {
+              await new Promise((resolve, reject) => {
+                img.addEventListener("load", resolve, { once: true });
+                img.addEventListener("error", reject, { once: true });
+              });
+            }
+
+            if (!img.naturalWidth) {
+              throw new Error("付款 QR 圖片未能完整載入");
+            }
+          }));
+
+          await new Promise(resolve =>
+            requestAnimationFrame(() =>
+              requestAnimationFrame(resolve)
+            )
+          );
+
+          window.print();
+        } catch (err) {
+          setError(
+            "未能開啟列印或圖片未載入完成。" +
+            "請使用獨立瀏覽器再試；" +
+            "亦可使用瀏覽器選單的列印功能。\n" +
+            (err?.message || "")
+          );
+        } finally {
+          setPrinting(false);
+        }
+      }
+
+      function errorBox() {
+        return error && h(
+          "div",
+          {
+            className: "error no-print",
+            role: "alert",
+            tabIndex: -1,
+            ref: errorRef
+          },
+          error
+        );
+      }
+
+      function heading(title, subtitle, icon = "file") {
+        return h(
+          Fragment,
+          null,
+          h(
+            "h1",
+            { className: "page-title" },
+            h(Icon, { name: icon, size: 22 }),
+            title
+          ),
+          text("subtitle", subtitle)
+        );
+      }
+
+      function qrUpload(type, title, ref) {
+        return box(
+          "",
+          text("tiny medium mb2", title),
+          uploading[type]
+            ? box("upload-box", "圖片讀取中……")
+            : qrImages[type]
+              ? box(
+                  "qr-holder",
+                  h("img", {
+                    src: qrImages[type],
+                    alt: title,
+                    className: "qr-preview"
+                  }),
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      className: "qr-remove",
+                      onClick: () => removeImage(type),
+                      "aria-label": "移除 " + title
+                    },
+                    h(Icon, { name: "trash", size: 14 })
+                  )
+                )
+              : h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "upload-box",
+                    onClick: () => ref.current?.click()
+                  },
+                  h(Icon, { name: "upload", size: 24 }),
+                  "上載圖片"
+                ),
+          h("input", {
+            ref,
+            type: "file",
+            accept: "image/png,image/jpeg,image/webp",
+            className: "hidden",
+            onChange: e => uploadImage(type, e)
+          })
+        );
+      }
+
+      function studentEditor(student, index) {
+        const additional = index > 0;
+
+        return h(
+          Fragment,
+          { key: student.id },
+
+          h(
+            Card,
+            {
+              title: additional
+                ? "家長 / 學生資料 · 學生 " + (index + 1)
+                : "家長 / 學生資料",
+              action: additional && button(
+                "刪除此學生",
+                () => removeStudent(student.id),
+                "danger",
+                { icon: "trash" }
+              )
+            },
+            box(
+              "stack",
+              box(
+                "grid2",
+                field(
+                  additional ? "家長姓名（留空沿用主要家長）" : "家長姓名",
+                  additional
+                    ? student.parentName
+                    : clientInfo.parentName,
+                  value => additional
+                    ? changeStudent(student.id, "parentName", value)
+                    : changeClient("parentName", value)
+                ),
+                field(
+                  "學生姓名",
+                  student.studentName,
+                  value =>
+                    changeStudent(student.id, "studentName", value)
+                )
+              ),
+              field(
+                additional ? "家長電話（留空沿用主要電話）" : "家長電話",
+                additional ? student.phone : clientInfo.phone,
+                value => additional
+                  ? changeStudent(student.id, "phone", value)
+                  : changeClient("phone", value),
+                { type: "tel" }
+              ),
+              !additional && button(
+                "新增學生（合併同一份 PDF）",
+                addStudent,
+                "link",
+                { icon: "plus" }
+              )
+            )
+          ),
+
+          h(
+            Card,
+            {
+              title: "課堂資料" +
+                (students.length > 1
+                  ? " · " + (student.studentName || "學生 " + (index + 1))
+                  : "")
+            },
+            box(
+              "stack",
+              field(
+                "班名（例：跳繩初班 A）",
+                student.className,
+                value => changeStudent(student.id, "className", value)
+              ),
+              box(
+                "grid2",
+                field(
+                  "每堂費用 ($)",
+                  student.feePerSession,
+                  value =>
+                    changeStudent(student.id, "feePerSession", value),
+                  { type: "number", min: "0", step: "0.01" }
+                ),
+                field(
+                  "月份",
+                  student.month,
+                  value => changeStudent(student.id, "month", value),
+                  {
+                    placeholder:
+                      "月份（例：" + new Date().getFullYear() + "年8月）"
+                  }
+                )
+              ),
+              field(
+                "預設上堂時間",
+                student.defaultTime,
+                value =>
+                  changeStudent(student.id, "defaultTime", value),
+                {
+                  placeholder: "預設時間（例：16:00–17:00；用於新加入日期）"
+                }
+              ),
+              memoField(
+                "班別備註",
+                student.classNotes,
+                value =>
+                  changeStudent(student.id, "classNotes", value),
+                "班別備註（會顯示於確認表及 Invoice）"
+              )
+            )
+          ),
+
+          h(
+            Card,
+            { title: "課堂日期" },
+            box(
+              "row mb3",
+              box(
+                "grow",
+                field(
+                  "新增課堂日期",
+                  student.newDate,
+                  value => changeStudent(student.id, "newDate", value),
+                  { type: "date" }
+                )
+              ),
+              button(
+                "加日期", () => addDate(student), "blue",
+                { icon: "plus" }
+              )
+            ),
+
+            text(
+              "tiny muted mb3",
+              "每堂可分別設定時間、備註及收費。" +
+              "「半堂／半價」直接收原價一半；" +
+              "只修改時間唔會自動改價。"
+            ),
+
+            box(
+              "stack-sm",
+              student.dates.length === 0 &&
+                text("small muted", "未加入日期"),
+
+              sortedDates(student).map(date =>
+                h(
+                  "div",
+                  { key: date.id, className: "date-edit" },
+
+                  box(
+                    "row between mb2",
+                    text("small medium", formatDate(date.date)),
+                    button(
+                      "",
+                      () => removeDate(student.id, date.id),
+                      "danger",
+                      {
+                        icon: "trash",
+                        "aria-label": "刪除 " + formatDate(date.date)
+                      }
+                    )
+                  ),
+
+                  box(
+                    "grid2 mb2",
+                    field(
+                      "上堂日期",
+                      date.date,
+                      value => changeDate(
+                        student.id, date.id, "date", value
+                      ),
+                      { type: "date", visible: true }
+                    ),
+                    field(
+                      "實際上堂時間",
+                      date.time,
+                      value => changeDate(
+                        student.id, date.id, "time", value
+                      ),
+                      {
+                        visible: true,
+                        placeholder: "例：16:00–16:30"
+                      }
+                    )
+                  ),
+
+                  box(
+                    "grid2 mb2",
+                    h(
+                      "label",
+                      { className: "field" },
+                      h(
+                        "span",
+                        { className: "field-label" },
+                        "收費方式"
+                      ),
+                      h(
+                        "select",
+                        {
+                          className: "input",
+                          value: date.mode,
+                          onChange: e => changeDate(
+                            student.id, date.id, "mode", e.target.value
+                          )
+                        },
+                        h("option", { value: "full" }, "原價"),
+                        h("option", { value: "half" }, "半堂／半價"),
+                        h("option", { value: "deduct" }, "自訂扣減")
+                      )
+                    ),
+
+                    date.mode === "deduct"
+                      ? field(
+                          "扣減金額 ($)",
+                          date.discount,
+                          value => changeDate(
+                            student.id, date.id, "discount", value
+                          ),
+                          {
+                            type: "number",
+                            min: "0",
+                            step: "0.01",
+                            visible: true
+                          }
+                        )
+                      : box(
+                          "",
+                          text("field-label", "此堂應收"),
+                          text(
+                            "small medium mt2",
+                            money(sessionCents(student, date))
+                          )
+                        )
+                  ),
+
+                  field(
+                    "此堂備註",
+                    date.note,
+                    value => changeDate(
+                      student.id, date.id, "note", value
+                    ),
+                    { placeholder: "此堂備註（例：當日只上半堂）" }
+                  ),
+
+                  date.mode === "deduct" &&
+                    text(
+                      "tiny muted mt2",
+                      "此堂應收：" + money(sessionCents(student, date))
+                    )
                 )
               )
             )
           )
+        );
+      }
 
-          /* QR Code Upload */
-          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
-            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm flex items-center gap-2"      ,}
-              , _react2.default.createElement(_lucidereact.Image, { size: 16,} ), " 付款 QR Code（可選）"
+      function previewToolbar(backStep) {
+        return box(
+          "container no-print mb4",
+          box(
+            "row wrap",
+            button(
+              "返回編輯", () => go(backStep), "gray",
+              { icon: "left", disabled: printing }
+            ),
+            button(
+              printing ? "準備列印中……" : "列印／另存 PDF",
+              printDocument,
+              "blue",
+              { disabled: printing, icon: "file" }
             )
-            , _react2.default.createElement('p', { className: "text-xs text-gray-400 mb-3"  ,}, "上載 PayMe / FPS QR Code 圖片，出 Invoice 時會顯示俾家長掃"        )
-            , _react2.default.createElement('div', { className: "grid grid-cols-2 gap-4"  ,}
-              /* PayMe QR */
-              , _react2.default.createElement('div', null
-                , _react2.default.createElement('p', { className: "text-xs font-medium text-gray-600 mb-2"   ,}, "PayMe QR" )
-                , qrImages.payme ? (
-                  _react2.default.createElement('div', { className: "relative",}
-                    , _react2.default.createElement('img', { src: qrImages.payme, alt: "PayMe QR" , className: "w-full h-40 object-contain border border-gray-200 rounded-lg bg-gray-50"      ,} )
-                    , _react2.default.createElement('button', {
-                      onClick: () => removeImage('payme'),
-                      className: "absolute top-1 right-1 bg-red-500 text-white rounded-full p-1"      ,}
+          ),
+          box(
+            "print-hint",
+            "請選 A4、直向、儲存為 PDF、所有頁面；" +
+            "關閉瀏覽器頁首／頁尾，開啟背景圖形。" +
+            "多名學生會在同一份文件內，內容較多可有多頁。" +
+            "如 Poe 內置預覽無法列印，請用獨立瀏覽器開啟此 HTML。"
+          ),
+          box("mt3", errorBox())
+        );
+      }
 
-                      , _react2.default.createElement(_lucidereact.Trash2, { size: 12,} )
+      function studentPreviewHeading(student, index) {
+        const parent = student.parentName.trim() || clientInfo.parentName;
+        const phone = student.phone.trim() || clientInfo.phone;
+
+        return box(
+          "student-title",
+          text(
+            "small bold",
+            "學生 " + (index + 1) + "：" + student.studentName
+          ),
+          text(
+            "small muted",
+            "班別：" + student.className +
+            (student.month ? "　月份：" + student.month : "")
+          ),
+          student.parentName.trim() &&
+            parent !== clientInfo.parentName &&
+            text("small muted", "家長：" + parent),
+
+          student.phone.trim() &&
+            phone !== clientInfo.phone &&
+            text("small muted", "電話：" + phone)
+        );
+      }
+
+      // Step 1：設定
+      if (step === "setup") {
+        return box(
+          "app no-print",
+          box(
+            "container",
+            heading(
+              "課堂收費系統",
+              "設定好資料 → 出確認表 → 出 Invoice"
+            ),
+            errorBox(),
+
+            h(
+              Card,
+              { title: "你的資料" },
+              box(
+                "stack",
+                field(
+                  "品牌 / 教練名稱",
+                  businessInfo.name,
+                  value => changeBusiness("name", value)
+                ),
+                field(
+                  "聯絡電話",
+                  businessInfo.phone,
+                  value => changeBusiness("phone", value),
+                  { type: "tel" }
+                ),
+                box(
+                  "grid2",
+                  field(
+                    "PayMe 號碼/連結",
+                    businessInfo.payme,
+                    value => changeBusiness("payme", value)
+                  ),
+                  field(
+                    "FPS 識別碼",
+                    businessInfo.fps,
+                    value => changeBusiness("fps", value)
+                  )
+                )
+              )
+            ),
+
+            h(
+              Card,
+              { title: "付款 QR Code（可選）" },
+              text(
+                "tiny muted mb3",
+                "上載 PayMe / FPS QR Code 圖片，" +
+                "出 Invoice 時會顯示畀家長掃。每張不超過 3MB。"
+              ),
+              box(
+                "grid2",
+                qrUpload("payme", "PayMe QR", paymeInputRef),
+                qrUpload("fps", "FPS QR", fpsInputRef)
+              )
+            ),
+
+            students.map(studentEditor),
+
+            students.length > 1 && box(
+              "mb4",
+              button(
+                "再新增學生", addStudent, "link",
+                { icon: "plus" }
+              )
+            ),
+
+            text(
+              "tiny muted mb3",
+              "此版本不會自動儲存資料；" +
+              "關閉或重新整理頁面會清空，請先完成出單及儲存 PDF。"
+            ),
+
+            button(
+              "下一步：出確認表",
+              () => go("schedule"),
+              "green",
+              {
+                wide: true,
+                icon: "right",
+                disabled: uploading.payme || uploading.fps
+              }
+            )
+          )
+        );
+      }
+
+      // Step 2：確認出席
+      if (step === "schedule") {
+        return box(
+          "app no-print",
+          box(
+            "container",
+            box(
+              "mb4",
+              button(
+                "返回設定", () => go("setup"), "back",
+                { icon: "left" }
+              )
+            ),
+            heading(
+              "上課確認表",
+              "剔選學生會出席嘅日期（家長確認用）",
+              "calendar"
+            ),
+            errorBox(),
+
+            students.map((student, index) =>
+              h(
+                Card,
+                {
+                  key: student.id,
+                  title:
+                    (student.studentName || "學生 " + (index + 1)) +
+                    " · " + student.className
+                },
+                box(
+                  "stack-sm",
+                  sortedDates(student).map(date =>
+                    h(
+                      "label",
+                      { key: date.id, className: "check-row" },
+                      h("input", {
+                        type: "checkbox",
+                        checked: date.confirmed,
+                        onChange: e => changeDate(
+                          student.id, date.id,
+                          "confirmed", e.target.checked
+                        )
+                      }),
+                      box(
+                        "grow small",
+                        h(SessionDescription, { student, date })
+                      ),
+                      text(
+                        "small medium money",
+                        money(sessionCents(student, date))
+                      )
                     )
                   )
-                ) : (
-                  _react2.default.createElement('button', {
-                    onClick: () => _optionalChain([paymeInputRef, 'access', _ => _.current, 'optionalAccess', _2 => _2.click, 'call', _3 => _3()]),
-                    className: "w-full h-40 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-gray-400 hover:border-blue-400 hover:text-blue-500"            ,}
-
-                    , _react2.default.createElement(_lucidereact.Upload, { size: 24,} )
-                    , _react2.default.createElement('span', { className: "text-xs mt-2" ,}, "上載圖片")
-                  )
-                )
-                , _react2.default.createElement('input', {
-                  ref: paymeInputRef,
-                  type: "file",
-                  accept: "image/*",
-                  onChange: (e) => handleImageUpload('payme', e),
-                  className: "hidden",}
+                ),
+                text(
+                  "small medium mt3",
+                  "已選 " +
+                  student.dates.filter(d => d.confirmed).length +
+                  " 堂，課堂小計 " + money(studentSubtotal(student))
                 )
               )
+            ),
 
-              /* FPS QR */
-              , _react2.default.createElement('div', null
-                , _react2.default.createElement('p', { className: "text-xs font-medium text-gray-600 mb-2"   ,}, "FPS QR" )
-                , qrImages.fps ? (
-                  _react2.default.createElement('div', { className: "relative",}
-                    , _react2.default.createElement('img', { src: qrImages.fps, alt: "FPS QR" , className: "w-full h-40 object-contain border border-gray-200 rounded-lg bg-gray-50"      ,} )
-                    , _react2.default.createElement('button', {
-                      onClick: () => removeImage('fps'),
-                      className: "absolute top-1 right-1 bg-red-500 text-white rounded-full p-1"      ,}
+            box(
+              "summary",
+              text(
+                "medium",
+                "合共已選 " + selectedCount + " 堂，課堂總額 " +
+                money(totalSessions)
+              ),
+              text(
+                "tiny muted mt1",
+                "已計入各堂半價／扣減；其他項目於下一步加入。"
+              )
+            ),
 
-                      , _react2.default.createElement(_lucidereact.Trash2, { size: 12,} )
+            box(
+              "grid2",
+              button(
+                "預覽確認表",
+                () => go("schedulePreview"),
+                "green",
+                { wide: true }
+              ),
+              button(
+                "出 Invoice →",
+                () => go("invoice"),
+                "blue",
+                { wide: true }
+              )
+            )
+          )
+        );
+      }
+
+      // 確認表預覽
+      if (step === "schedulePreview") {
+        return box(
+          "app preview-bg",
+          previewToolbar("schedule"),
+          h(
+            "article",
+            {
+              id: "document",
+              className: "document schedule-document"
+            },
+
+            box(
+              "schedule-heading keep",
+              h(
+                "h1",
+                { className: "bold", style: { fontSize: 18 } },
+                businessInfo.name || "教練名稱"
+              ),
+              text(
+                "small muted mt1",
+                students.length === 1
+                  ? (students[0].month + " 課堂確認表").trim()
+                  : "課堂確認表"
+              ),
+              clientInfo.parentName &&
+                text(
+                  "small muted mt1",
+                  "家長：" + clientInfo.parentName
+                )
+            ),
+
+            students.map((student, index) =>
+              h(
+                "section",
+                { key: student.id, className: "student-section" },
+
+                studentPreviewHeading(student, index),
+
+                student.classNotes &&
+                  text("small muted pre mb3", student.classNotes),
+
+                text("small bold mb2", "請確認以下日期出席："),
+
+                box(
+                  "stack-sm",
+                  sortedDates(student).map(date =>
+                    h(
+                      "div",
+                      { key: date.id, className: "schedule-item" },
+                      box(
+                        "check-box",
+                        date.confirmed &&
+                          h(Icon, { name: "check", size: 14 })
+                      ),
+                      box(
+                        "grow small",
+                        h(SessionDescription, { student, date })
+                      ),
+                      text(
+                        "small money",
+                        money(sessionCents(student, date))
+                      )
                     )
                   )
-                ) : (
-                  _react2.default.createElement('button', {
-                    onClick: () => _optionalChain([fpsInputRef, 'access', _4 => _4.current, 'optionalAccess', _5 => _5.click, 'call', _6 => _6()]),
-                    className: "w-full h-40 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-gray-400 hover:border-blue-400 hover:text-blue-500"            ,}
+                ),
 
-                    , _react2.default.createElement(_lucidereact.Upload, { size: 24,} )
-                    , _react2.default.createElement('span', { className: "text-xs mt-2" ,}, "上載圖片")
-                  )
-                )
-                , _react2.default.createElement('input', {
-                  ref: fpsInputRef,
-                  type: "file",
-                  accept: "image/*",
-                  onChange: (e) => handleImageUpload('fps', e),
-                  className: "hidden",}
+                text(
+                  "tiny muted mt2",
+                  "已剔選 " +
+                  student.dates.filter(d => d.confirmed).length +
+                  " 堂；已選課堂小計 " +
+                  money(studentSubtotal(student))
                 )
               )
+            ),
+
+            h(Policy, { schedule: true }),
+
+            box(
+              "center small muted",
+              text("", "確認後請回覆，如有問題隨時聯絡 👌🏻"),
+              businessInfo.phone &&
+                text("mt1", "📞 " + businessInfo.phone)
             )
           )
+        );
+      }
 
-          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
-            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm"   ,}, "家長 / 學生資料"  )
-            , _react2.default.createElement('div', { className: "space-y-3",}
-              , _react2.default.createElement('div', { className: "grid grid-cols-2 gap-3"  ,}
-                , _react2.default.createElement('input', {
-                  type: "text",
-                  placeholder: "家長姓名",
-                  value: clientInfo.parentName,
-                  onChange: (e) => setClientInfo({ ...clientInfo, parentName: e.target.value }),
-                  className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
+      // Step 3：Invoice 編輯
+      if (step === "invoice") {
+        return box(
+          "app no-print",
+          box(
+            "container",
+            box(
+              "mb4",
+              button(
+                "返回確認表", () => go("schedule"), "back",
+                { icon: "left" }
+              )
+            ),
+            heading(
+              "出 Invoice",
+              "根據 " + students.length + " 位學生、已確認嘅 " +
+              selectedCount + " 堂合併出單"
+            ),
+            errorBox(),
+
+            h(
+              Card,
+              { title: "Invoice 資料" },
+              box(
+                "grid3",
+                field(
+                  "Invoice 編號",
+                  invoiceInfo.invoiceNo,
+                  value => changeInvoice("invoiceNo", value),
+                  { visible: true }
+                ),
+                field(
+                  "發出日期",
+                  invoiceInfo.issueDate,
+                  value => changeInvoice("issueDate", value),
+                  { type: "date", visible: true }
+                ),
+                field(
+                  "繳費限期",
+                  invoiceInfo.dueDate,
+                  value => changeInvoice("dueDate", value),
+                  { type: "date", visible: true }
                 )
-                , _react2.default.createElement('input', {
-                  type: "text",
-                  placeholder: "學生姓名",
-                  value: clientInfo.studentName,
-                  onChange: (e) => setClientInfo({ ...clientInfo, studentName: e.target.value }),
-                  className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
+              )
+            ),
+
+            students.map(student =>
+              h(
+                Card,
+                {
+                  key: student.id,
+                  title: "已確認課堂 · " + student.studentName
+                },
+                h(FeesTable, { student }),
+                student.classNotes &&
+                  text("tiny muted pre mt2", student.classNotes)
+              )
+            ),
+
+            h(
+              Card,
+              {
+                title: "其他項目（衫、裝備等）",
+                action: button(
+                  "加項目", addExtra, "link", { icon: "plus" }
                 )
-              )
-              , _react2.default.createElement('input', {
-                type: "text",
-                placeholder: "家長電話",
-                value: clientInfo.phone,
-                onChange: (e) => setClientInfo({ ...clientInfo, phone: e.target.value }),
-                className: "border border-gray-300 rounded px-3 py-2 text-sm w-full"      ,}
-              )
-            )
-          )
-
-          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
-            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm"   ,}, "課堂資料")
-            , _react2.default.createElement('div', { className: "space-y-3",}
-              , _react2.default.createElement('input', {
-                type: "text",
-                placeholder: "班名（例：跳繩初班 A）" ,
-                value: classInfo.className,
-                onChange: (e) => setClassInfo({ ...classInfo, className: e.target.value }),
-                className: "border border-gray-300 rounded px-3 py-2 text-sm w-full"      ,}
-              )
-              , _react2.default.createElement('div', { className: "grid grid-cols-2 gap-3"  ,}
-                , _react2.default.createElement('input', {
-                  type: "number",
-                  placeholder: "每堂費用 ($)" ,
-                  value: classInfo.feePerSession,
-                  onChange: (e) => setClassInfo({ ...classInfo, feePerSession: e.target.value }),
-                  className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
-                )
-                , _react2.default.createElement('input', {
-                  type: "text",
-                  placeholder: "月份（例：2026年8月）",
-                  value: classInfo.month,
-                  onChange: (e) => setClassInfo({ ...classInfo, month: e.target.value }),
-                  className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
-                )
-              )
-            )
-          )
-
-          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
-            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm"   ,}, "課堂日期")
-            , _react2.default.createElement('div', { className: "flex gap-2 mb-3"  ,}
-              , _react2.default.createElement('input', {
-                type: "date",
-                value: newDate,
-                onChange: (e) => setNewDate(e.target.value),
-                className: "border border-gray-300 rounded px-3 py-2 text-sm flex-1"      ,}
-              )
-              , _react2.default.createElement('button', {
-                onClick: addDate,
-                className: "bg-blue-600 text-white px-3 py-2 rounded text-sm flex items-center gap-1"        ,}
-
-                , _react2.default.createElement(_lucidereact.Plus, { size: 16,} ), " 加日期"
-              )
-            )
-            , _react2.default.createElement('div', { className: "space-y-2",}
-              , dates.map((d) => (
-                _react2.default.createElement('div', { key: d.id, className: "flex items-center justify-between bg-gray-50 px-3 py-2 rounded"      ,}
-                  , _react2.default.createElement('span', { className: "text-sm",}, formatDate(d.date))
-                  , _react2.default.createElement('button', { onClick: () => removeDate(d.id), className: "text-red-400 hover:text-red-600" ,}
-                    , _react2.default.createElement(_lucidereact.Trash2, { size: 16,} )
-                  )
-                )
-              ))
-              , dates.length === 0 && _react2.default.createElement('p', { className: "text-sm text-gray-400" ,}, "未加入日期")
-            )
-          )
-
-          , _react2.default.createElement('button', {
-            onClick: () => setStep('schedule'),
-            className: "w-full bg-green-600 text-white py-3 rounded-lg font-medium hover:bg-green-700 flex items-center justify-center gap-2"          ,}
-, "下一步：出確認表 "
-             , _react2.default.createElement(_lucidereact.ArrowRight, { size: 18,} )
-          )
-        )
-      )
-    );
-  }
-
-  // Step 2: Schedule confirmation
-  if (step === 'schedule') {
-    return (
-      _react2.default.createElement('div', { className: "min-h-screen bg-gray-50 p-4"  ,}
-        , _react2.default.createElement('div', { className: "max-w-2xl mx-auto" ,}
-          , _react2.default.createElement('button', { onClick: () => setStep('setup'), className: "flex items-center gap-1 text-gray-600 text-sm mb-4"     ,}
-            , _react2.default.createElement(_lucidereact.ArrowLeft, { size: 16,} ), " 返回設定"
-          )
-          , _react2.default.createElement('h1', { className: "text-xl font-bold text-gray-800 mb-1 flex items-center gap-2"      ,}
-            , _react2.default.createElement(_lucidereact.Calendar, { size: 22,} ), " 上課確認表"
-          )
-          , _react2.default.createElement('p', { className: "text-sm text-gray-500 mb-6"  ,}, "剔選學生會出席嘅日期（家長確認用）")
-
-          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
-            , _react2.default.createElement('div', { className: "space-y-3",}
-              , dates.map((d) => (
-                _react2.default.createElement('label', { key: d.id, className: "flex items-center gap-3 p-3 rounded border border-gray-200 cursor-pointer hover:bg-blue-50"        ,}
-                  , _react2.default.createElement('input', {
-                    type: "checkbox",
-                    checked: d.confirmed,
-                    onChange: () => toggleConfirm(d.id),
-                    className: "w-5 h-5 rounded"  ,}
-                  )
-                  , _react2.default.createElement('span', { className: "text-sm font-medium" ,}, formatDate(d.date))
-                  , d.confirmed && _react2.default.createElement(_lucidereact.Check, { size: 16, className: "text-green-600 ml-auto" ,} )
-                )
-              ))
-            )
-          )
-
-          , _react2.default.createElement('div', { className: "bg-gray-100 rounded-lg p-4 mb-4 text-sm text-gray-700"     ,}
-            , _react2.default.createElement('p', { className: "font-medium mb-1" ,}, "已選 " , confirmedDates.length, " 堂 × $"   , classInfo.feePerSession || 0, " = $"  , totalSessions)
-          )
-
-          , _react2.default.createElement('div', { className: "flex gap-3" ,}
-            , _react2.default.createElement('button', {
-              onClick: () => setStep('schedulePreview'),
-              className: "flex-1 bg-green-600 text-white py-3 rounded-lg font-medium hover:bg-green-700"      ,}
-, "預覽確認表"
-
-            )
-            , _react2.default.createElement('button', {
-              onClick: () => setStep('invoice'),
-              className: "flex-1 bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700"      ,}
-, "出 Invoice →"
-
-            )
-          )
-        )
-      )
-    );
-  }
-
-  // Schedule Preview
-  if (step === 'schedulePreview') {
-    return (
-      _react2.default.createElement('div', { className: "min-h-screen bg-gray-100 p-4"  ,}
-        , _react2.default.createElement('div', { className: "max-w-2xl mx-auto mb-4"  ,}
-          , _react2.default.createElement('button', { onClick: () => setStep('schedule'), className: "flex items-center gap-1 text-gray-600 text-sm mb-4"     ,}
-            , _react2.default.createElement(_lucidereact.ArrowLeft, { size: 16,} ), " 返回編輯"
-          )
-        )
-        , _react2.default.createElement('div', { className: "max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-6"     ,}
-          , _react2.default.createElement('div', { className: "text-center border-b pb-4 mb-4"   ,}
-            , _react2.default.createElement('h1', { className: "text-lg font-bold text-gray-800"  ,}, businessInfo.name || '教練名稱')
-            , _react2.default.createElement('p', { className: "text-sm text-gray-500 mt-1"  ,}, classInfo.month, " 課堂確認表" )
-          )
-
-          , _react2.default.createElement('div', { className: "mb-4",}
-            , _react2.default.createElement('p', { className: "text-sm",}, _react2.default.createElement('span', { className: "text-gray-500",}, "學生："), clientInfo.studentName || '-')
-            , _react2.default.createElement('p', { className: "text-sm",}, _react2.default.createElement('span', { className: "text-gray-500",}, "班別："), classInfo.className || '-')
-          )
-
-          , _react2.default.createElement('div', { className: "mb-4",}
-            , _react2.default.createElement('h3', { className: "text-sm font-semibold text-gray-700 mb-2"   ,}, "請確認以下日期出席：")
-            , _react2.default.createElement('div', { className: "space-y-2",}
-              , dates.map((d) => (
-                _react2.default.createElement('div', { key: d.id, className: "flex items-center gap-3 py-2 px-3 rounded bg-gray-50"      ,}
-                  , _react2.default.createElement('div', { className: "w-5 h-5 border-2 border-gray-400 rounded flex items-center justify-center"       ,}
-                    , d.confirmed && _react2.default.createElement(_lucidereact.Check, { size: 14, className: "text-green-600",} )
-                  )
-                  , _react2.default.createElement('span', { className: "text-sm",}, formatDate(d.date))
-                )
-              ))
-            )
-          )
-
-          , _react2.default.createElement('div', { className: "bg-yellow-50 border border-yellow-200 rounded p-3 mb-4"     ,}
-            , _react2.default.createElement('h3', { className: "text-xs font-bold text-yellow-800 mb-2"   ,}, "⚠️ 留意事項" )
-            , _react2.default.createElement('div', { className: "text-xs text-yellow-900 space-y-1"  ,}
-              , _react2.default.createElement('p', null, "• 場地預約後不設退款，教練需預早安排預訂" )
-              , _react2.default.createElement('p', null, "• 繳交學費時請假 → 獲堂數扣減，不設補堂"   )
-              , _react2.default.createElement('p', null, "• 繳交學費後請假（如病假）→ 獲半數退款，不設補堂"  )
-              , _react2.default.createElement('p', null, "• 確認後所選堂數將會出Invoice，請於上堂前繳交" )
-            )
-          )
-
-          , _react2.default.createElement('div', { className: "text-center text-sm text-gray-500"  ,}
-            , _react2.default.createElement('p', null, "確認後請回覆，如有問題隨時聯絡 👌🏻" )
-            , businessInfo.phone && _react2.default.createElement('p', { className: "mt-1",}, "📞 " , businessInfo.phone)
-          )
-        )
-      )
-    );
-  }
-
-  // Step 3: Invoice editor
-  if (step === 'invoice') {
-    return (
-      _react2.default.createElement('div', { className: "min-h-screen bg-gray-50 p-4"  ,}
-        , _react2.default.createElement('div', { className: "max-w-2xl mx-auto" ,}
-          , _react2.default.createElement('button', { onClick: () => setStep('schedule'), className: "flex items-center gap-1 text-gray-600 text-sm mb-4"     ,}
-            , _react2.default.createElement(_lucidereact.ArrowLeft, { size: 16,} ), " 返回確認表"
-          )
-          , _react2.default.createElement('h1', { className: "text-xl font-bold text-gray-800 mb-1 flex items-center gap-2"      ,}
-            , _react2.default.createElement(_lucidereact.ClipboardList, { size: 22,} ), " 出 Invoice"
-          )
-          , _react2.default.createElement('p', { className: "text-sm text-gray-500 mb-6"  ,}, "根據已確認嘅 " , confirmedDates.length, " 堂出單" )
-
-          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
-            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm"   ,}, "Invoice 資料" )
-            , _react2.default.createElement('div', { className: "grid grid-cols-3 gap-3"  ,}
-              , _react2.default.createElement('input', {
-                type: "text",
-                placeholder: "Invoice 編號" ,
-                value: invoiceInfo.invoiceNo,
-                onChange: (e) => setInvoiceInfo({ ...invoiceInfo, invoiceNo: e.target.value }),
-                className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
-              )
-              , _react2.default.createElement('input', {
-                type: "date",
-                value: invoiceInfo.issueDate,
-                onChange: (e) => setInvoiceInfo({ ...invoiceInfo, issueDate: e.target.value }),
-                className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
-              )
-              , _react2.default.createElement('input', {
-                type: "date",
-                value: invoiceInfo.dueDate,
-                onChange: (e) => setInvoiceInfo({ ...invoiceInfo, dueDate: e.target.value }),
-                className: "border border-gray-300 rounded px-3 py-2 text-sm"     ,}
-              )
-            )
-            , _react2.default.createElement('p', { className: "text-xs text-gray-400 mt-2"  ,}, "編號 / 發出日期 / 繳費限期"    )
-          )
-
-          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
-            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm"   ,}, "已確認課堂（", confirmedDates.length, " 堂）" )
-            , _react2.default.createElement('div', { className: "space-y-1",}
-              , confirmedDates.map((d) => (
-                _react2.default.createElement('div', { key: d.id, className: "flex justify-between text-sm py-1 border-b border-gray-100"     ,}
-                  , _react2.default.createElement('span', null, formatDate(d.date))
-                  , _react2.default.createElement('span', null, "$", classInfo.feePerSession || 0)
-                )
-              ))
-            )
-            , _react2.default.createElement('div', { className: "flex justify-between font-medium text-sm mt-2 pt-2 border-t"      ,}
-              , _react2.default.createElement('span', null, "課堂小計")
-              , _react2.default.createElement('span', null, "$", totalSessions)
-            )
-          )
-
-          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
-            , _react2.default.createElement('div', { className: "flex justify-between items-center mb-3"   ,}
-              , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 text-sm"  ,}, "其他項目（衫、裝備等）")
-              , _react2.default.createElement('button', { onClick: addExtra, className: "flex items-center gap-1 text-blue-600 text-sm"    ,}
-                , _react2.default.createElement(_lucidereact.Plus, { size: 16,} ), " 加項目"
-              )
-            )
-            , _react2.default.createElement('div', { className: "space-y-2",}
-              , extras.map((extra) => (
-                _react2.default.createElement('div', { key: extra.id, className: "flex items-center gap-2"  ,}
-                  , _react2.default.createElement('input', {
-                    type: "text",
-                    placeholder: "項目（例：隊衫 x1）" ,
-                    value: extra.description,
-                    onChange: (e) => updateExtra(extra.id, 'description', e.target.value),
-                    className: "border border-gray-300 rounded px-2 py-1.5 text-sm flex-1"      ,}
-                  )
-                  , _react2.default.createElement('div', { className: "flex items-center" ,}
-                    , _react2.default.createElement('span', { className: "text-sm text-gray-500 mr-1"  ,}, "$")
-                    , _react2.default.createElement('input', {
-                      type: "number",
-                      placeholder: "金額",
-                      value: extra.amount,
-                      onChange: (e) => updateExtra(extra.id, 'amount', e.target.value),
-                      className: "border border-gray-300 rounded px-2 py-1.5 text-sm w-20"      ,}
+              },
+              box(
+                "stack-sm",
+                extras.map(extra =>
+                  h(
+                    "div",
+                    { key: extra.id, className: "extra-row" },
+                    field(
+                      "項目",
+                      extra.description,
+                      value =>
+                        changeExtra(extra.id, "description", value),
+                      { placeholder: "項目（例：小明隊衫 x1）" }
+                    ),
+                    field(
+                      "金額 ($)",
+                      extra.amount,
+                      value => changeExtra(extra.id, "amount", value),
+                      { type: "number", step: "0.01" }
+                    ),
+                    button(
+                      "",
+                      () => removeExtra(extra.id),
+                      "danger",
+                      { icon: "trash", "aria-label": "刪除其他項目" }
                     )
                   )
-                  , _react2.default.createElement('button', { onClick: () => removeExtra(extra.id), className: "text-red-400 hover:text-red-600" ,}
-                    , _react2.default.createElement(_lucidereact.Trash2, { size: 16,} )
+                ),
+                !extras.length &&
+                  text("small muted", "未有其他項目")
+              ),
+              text(
+                "tiny muted mt2",
+                "其他項目屬全單；如只屬某位學生，請在名稱寫清楚。" +
+                "負數代表全單扣減，切勿重複扣減已調整的課堂。"
+              )
+            ),
+
+            h(
+              Card,
+              { title: "備註" },
+              memoField(
+                "Invoice 備註",
+                invoiceInfo.notes,
+                value => changeInvoice("notes", value),
+                "自訂備註……"
+              )
+            ),
+
+            box(
+              "total",
+              text("", "總計"),
+              text("total-value", money(grandTotal))
+            ),
+
+            button(
+              "預覽 Invoice →",
+              () => go("invoicePreview"),
+              "blue",
+              { wide: true }
+            )
+          )
+        );
+      }
+
+      // Invoice 預覽：所有學生放在同一個文件節點中
+      if (step === "invoicePreview") {
+        const onlyStudent = students[0];
+        const multiple = students.length > 1;
+
+        return box(
+          "app preview-bg",
+          previewToolbar("invoice"),
+
+          h(
+            "article",
+            { id: "document", className: "document" },
+
+            box(
+              "invoice-header keep",
+              box(
+                "invoice-header-row",
+                box(
+                  "grow",
+                  h(
+                    "h1",
+                    { className: "business-name break-text" },
+                    businessInfo.name
+                  ),
+                  businessInfo.phone &&
+                    text("small muted mt1", "📞 " + businessInfo.phone)
+                ),
+                box(
+                  "right",
+                  text("tiny bold muted", "INVOICE"),
+                  text(
+                    "small medium break-text",
+                    "#" + invoiceInfo.invoiceNo
                   )
                 )
-              ))
-              , extras.length === 0 && _react2.default.createElement('p', { className: "text-sm text-gray-400" ,}, "未有其他項目")
+              )
+            ),
+
+            box(
+              "invoice-meta",
+              box(
+                "",
+                h(
+                  "h3",
+                  { className: "tiny bold muted mb1" },
+                  "收費對象"
+                ),
+                text("small medium", clientInfo.parentName),
+                text(
+                  "small",
+                  "學生：" +
+                  students.map(s => s.studentName).join("、")
+                ),
+                clientInfo.phone &&
+                  text("small", "電話：" + clientInfo.phone)
+              ),
+
+              box(
+                "right",
+                text(
+                  "small",
+                  "發出日期：" + invoiceInfo.issueDate
+                ),
+                invoiceInfo.dueDate &&
+                  text(
+                    "small",
+                    "繳費限期：" + invoiceInfo.dueDate
+                  ),
+                !multiple &&
+                  text("small", "班別：" + onlyStudent.className),
+                !multiple &&
+                  text("small", "月份：" + (onlyStudent.month || "-")),
+                multiple &&
+                  text("small muted", "各學生班別及月份詳列如下")
+              )
+            ),
+
+            students.map((student, index) =>
+              h(
+                "section",
+                { key: student.id, className: "student-section" },
+
+                multiple && studentPreviewHeading(student, index),
+
+                student.classNotes &&
+                  text("small muted pre mb3", student.classNotes),
+
+                h(FeesTable, { student })
+              )
+            ),
+
+            extras.length > 0 &&
+              box(
+                "mb6",
+                h(ExtraTable, { extras, total: totalExtras })
+              ),
+
+            box(
+              "total keep",
+              text("bold", "應繳總額"),
+              text("total-value", money(grandTotal))
+            ),
+
+            box(
+              "payment",
+              h(
+                "h3",
+                { className: "small bold mb3" },
+                "💰 付款方式"
+              ),
+
+              /*
+                每種付款方法獨立顯示：
+                不會因另一種方法有 QR，就漏掉本方法的文字資料。
+              */
+              box(
+                "payment-grid",
+
+                (businessInfo.payme || qrImages.payme) &&
+                  box(
+                    "payment-method center",
+                    text("tiny medium", "PayMe"),
+                    qrImages.payme &&
+                      h("img", {
+                        src: qrImages.payme,
+                        alt: "PayMe 付款 QR Code",
+                        className: "payment-qr"
+                      }),
+                    businessInfo.payme &&
+                      text(
+                        "tiny mt1 break-text",
+                        businessInfo.payme
+                      )
+                  ),
+
+                (businessInfo.fps || qrImages.fps) &&
+                  box(
+                    "payment-method center",
+                    text("tiny medium", "FPS 轉數快"),
+                    qrImages.fps &&
+                      h("img", {
+                        src: qrImages.fps,
+                        alt: "FPS 付款 QR Code",
+                        className: "payment-qr"
+                      }),
+                    businessInfo.fps &&
+                      text(
+                        "tiny mt1 break-text",
+                        "ID: " + businessInfo.fps
+                      )
+                  )
+              ),
+
+              !businessInfo.payme &&
+              !businessInfo.fps &&
+              !qrImages.payme &&
+              !qrImages.fps &&
+                text(
+                  "small",
+                  "PayMe / FPS（請聯絡教練取得付款資料）"
+                ),
+
+              invoiceInfo.dueDate &&
+                text(
+                  "payment-due",
+                  "⏰ 請於 " + invoiceInfo.dueDate + " 前繳交"
+                )
+            ),
+
+            h(Policy),
+
+            invoiceInfo.notes &&
+              box(
+                "notes",
+                text("medium mb1", "備註："),
+                text("pre", invoiceInfo.notes)
+              ),
+
+            text(
+              "center small muted mt6",
+              "有其他問題，都可以隨時問我 👌🏻"
             )
           )
+        );
+      }
 
-          , _react2.default.createElement('div', { className: "bg-white rounded-lg shadow p-4 mb-4"    ,}
-            , _react2.default.createElement('h2', { className: "font-semibold text-gray-700 mb-3 text-sm"   ,}, "備註")
-            , _react2.default.createElement('textarea', {
-              placeholder: "自訂備註...",
-              value: invoiceInfo.notes,
-              onChange: (e) => setInvoiceInfo({ ...invoiceInfo, notes: e.target.value }),
-              className: "border border-gray-300 rounded px-3 py-2 text-sm w-full h-20 resize-none"        ,}
-            )
-          )
+      return null;
+    }
 
-          , _react2.default.createElement('div', { className: "bg-gray-800 text-white rounded-lg p-4 mb-4 flex justify-between items-center"       ,}
-            , _react2.default.createElement('span', null, "總計")
-            , _react2.default.createElement('span', { className: "text-xl font-bold" ,}, "$", grandTotal)
-          )
-
-          , _react2.default.createElement('button', {
-            onClick: () => setStep('invoicePreview'),
-            className: "w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700"      ,}
-, "預覽 Invoice →"
-
-          )
-        )
-      )
+    createRoot(document.getElementById("root")).render(
+      h(ErrorBoundary, null, h(InvoiceSystem))
     );
-  }
-
-  // Invoice Preview
-  if (step === 'invoicePreview') {
-    return (
-      _react2.default.createElement('div', { className: "min-h-screen bg-gray-100 p-4"  ,}
-        , _react2.default.createElement('div', { className: "max-w-2xl mx-auto mb-4 flex gap-2"    ,}
-          , _react2.default.createElement('button', { onClick: () => setStep('invoice'), className: "flex items-center gap-1 bg-gray-600 text-white px-4 py-2 rounded text-sm"        ,}
-            , _react2.default.createElement(_lucidereact.ArrowLeft, { size: 16,} ), " 返回編輯"
-          )
-        )
-        , _react2.default.createElement('div', { className: "max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-8"     ,}
-          /* Header */
-          , _react2.default.createElement('div', { className: "border-b-2 border-gray-800 pb-4 mb-6"   ,}
-            , _react2.default.createElement('div', { className: "flex justify-between items-start"  ,}
-              , _react2.default.createElement('div', null
-                , _react2.default.createElement('h1', { className: "text-2xl font-bold text-gray-800"  ,}, businessInfo.name || '教練名稱')
-                , businessInfo.phone && _react2.default.createElement('p', { className: "text-sm text-gray-500 mt-1"  ,}, "📞 " , businessInfo.phone)
-              )
-              , _react2.default.createElement('div', { className: "text-right",}
-                , _react2.default.createElement('span', { className: "text-xs font-semibold text-gray-400 uppercase"   ,}, "INVOICE")
-                , _react2.default.createElement('p', { className: "text-sm font-medium" ,}, "#", invoiceInfo.invoiceNo || '001')
-              )
-            )
-          )
-
-          /* Info */
-          , _react2.default.createElement('div', { className: "grid grid-cols-2 gap-6 mb-6"   ,}
-            , _react2.default.createElement('div', null
-              , _react2.default.createElement('h3', { className: "text-xs font-semibold text-gray-400 uppercase mb-1"    ,}, "收費對象")
-              , _react2.default.createElement('p', { className: "text-sm font-medium" ,}, clientInfo.parentName || '-')
-              , _react2.default.createElement('p', { className: "text-sm text-gray-600" ,}, "學生：", clientInfo.studentName || '-')
-              , clientInfo.phone && _react2.default.createElement('p', { className: "text-sm text-gray-600" ,}, "電話：", clientInfo.phone)
-            )
-            , _react2.default.createElement('div', { className: "text-right",}
-              , _react2.default.createElement('p', { className: "text-sm",}, _react2.default.createElement('span', { className: "text-gray-500",}, "發出日期："), invoiceInfo.issueDate)
-              , invoiceInfo.dueDate && _react2.default.createElement('p', { className: "text-sm",}, _react2.default.createElement('span', { className: "text-gray-500",}, "繳費限期："), invoiceInfo.dueDate)
-              , _react2.default.createElement('p', { className: "text-sm",}, _react2.default.createElement('span', { className: "text-gray-500",}, "班別："), classInfo.className || '-')
-              , _react2.default.createElement('p', { className: "text-sm",}, _react2.default.createElement('span', { className: "text-gray-500",}, "月份："), classInfo.month || '-')
-            )
-          )
-
-          /* Sessions */
-          , _react2.default.createElement('div', { className: "mb-6",}
-            , _react2.default.createElement('table', { className: "w-full text-sm" ,}
-              , _react2.default.createElement('thead', null
-                , _react2.default.createElement('tr', { className: "border-b-2 border-gray-300" ,}
-                  , _react2.default.createElement('th', { className: "text-left py-2 text-gray-600"  ,}, "日期")
-                  , _react2.default.createElement('th', { className: "text-right py-2 text-gray-600"  ,}, "費用")
-                )
-              )
-              , _react2.default.createElement('tbody', null
-                , confirmedDates.map((d) => (
-                  _react2.default.createElement('tr', { key: d.id, className: "border-b border-gray-100" ,}
-                    , _react2.default.createElement('td', { className: "py-2",}, formatDate(d.date))
-                    , _react2.default.createElement('td', { className: "text-right py-2" ,}, "$", classInfo.feePerSession || 0)
-                  )
-                ))
-              )
-              , _react2.default.createElement('tfoot', null
-                , _react2.default.createElement('tr', { className: "border-t border-gray-300" ,}
-                  , _react2.default.createElement('td', { className: "py-2 font-medium" ,}, "課堂小計（", confirmedDates.length, " 堂）" )
-                  , _react2.default.createElement('td', { className: "text-right py-2 font-medium"  ,}, "$", totalSessions)
-                )
-              )
-            )
-          )
-
-          /* Extras */
-          , extras.length > 0 && (
-            _react2.default.createElement('div', { className: "mb-6",}
-              , _react2.default.createElement('table', { className: "w-full text-sm" ,}
-                , _react2.default.createElement('thead', null
-                  , _react2.default.createElement('tr', { className: "border-b border-gray-300" ,}
-                    , _react2.default.createElement('th', { className: "text-left py-2 text-gray-600"  ,}, "其他項目")
-                    , _react2.default.createElement('th', { className: "text-right py-2 text-gray-600"  ,}, "金額")
-                  )
-                )
-                , _react2.default.createElement('tbody', null
-                  , extras.map((e) => (
-                    _react2.default.createElement('tr', { key: e.id, className: "border-b border-gray-100" ,}
-                      , _react2.default.createElement('td', { className: "py-2",}, e.description || '-')
-                      , _react2.default.createElement('td', { className: "text-right py-2" ,}, "$", e.amount || 0)
-                    )
-                  ))
-                )
-                , _react2.default.createElement('tfoot', null
-                  , _react2.default.createElement('tr', { className: "border-t border-gray-300" ,}
-                    , _react2.default.createElement('td', { className: "py-2 font-medium" ,}, "其他小計")
-                    , _react2.default.createElement('td', { className: "text-right py-2 font-medium"  ,}, "$", totalExtras)
-                  )
-                )
-              )
-            )
-          )
-
-          /* Total */
-          , _react2.default.createElement('div', { className: "bg-gray-800 text-white rounded-lg p-4 flex justify-between items-center mb-6"       ,}
-            , _react2.default.createElement('span', { className: "text-lg font-semibold" ,}, "應繳總額")
-            , _react2.default.createElement('span', { className: "text-2xl font-bold" ,}, "$", grandTotal)
-          )
-
-          /* Payment with QR Codes */
-          , _react2.default.createElement('div', { className: "bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4"     ,}
-            , _react2.default.createElement('h3', { className: "text-sm font-semibold text-blue-800 mb-3"   ,}, "💰 付款方式" )
-
-            , (qrImages.payme || qrImages.fps) ? (
-              _react2.default.createElement('div', { className: "grid grid-cols-2 gap-4 mb-3"   ,}
-                , qrImages.payme && (
-                  _react2.default.createElement('div', { className: "text-center",}
-                    , _react2.default.createElement('p', { className: "text-xs font-medium text-blue-700 mb-2"   ,}, "PayMe")
-                    , _react2.default.createElement('img', { src: qrImages.payme, alt: "PayMe QR" , className: "w-full h-40 object-contain bg-white rounded border border-blue-100 p-1"       ,} )
-                    , businessInfo.payme && _react2.default.createElement('p', { className: "text-xs text-blue-600 mt-1"  ,}, businessInfo.payme)
-                  )
-                )
-                , qrImages.fps && (
-                  _react2.default.createElement('div', { className: "text-center",}
-                    , _react2.default.createElement('p', { className: "text-xs font-medium text-blue-700 mb-2"   ,}, "FPS 轉數快" )
-                    , _react2.default.createElement('img', { src: qrImages.fps, alt: "FPS QR" , className: "w-full h-40 object-contain bg-white rounded border border-blue-100 p-1"       ,} )
-                    , businessInfo.fps && _react2.default.createElement('p', { className: "text-xs text-blue-600 mt-1"  ,}, "ID: " , businessInfo.fps)
-                  )
-                )
-              )
-            ) : (
-              _react2.default.createElement('div', { className: "text-sm text-blue-900" ,}
-                , businessInfo.payme && _react2.default.createElement('p', null, "PayMe：", businessInfo.payme)
-                , businessInfo.fps && _react2.default.createElement('p', null, "FPS：", businessInfo.fps)
-                , !businessInfo.payme && !businessInfo.fps && _react2.default.createElement('p', null, "PayMe / FPS（請聯絡教練取得付款資料）"  )
-              )
-            )
-
-            , invoiceInfo.dueDate && (
-              _react2.default.createElement('p', { className: "text-sm text-blue-800 font-medium mt-3 pt-3 border-t border-blue-200"      ,}, "⏰ 請於 "  , invoiceInfo.dueDate, " 前繳交" )
-            )
-          )
-
-          /* Policy */
-          , _react2.default.createElement('div', { className: "bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4"     ,}
-            , _react2.default.createElement('h3', { className: "text-xs font-semibold text-gray-600 mb-2"   ,}, "📋 收費政策" )
-            , _react2.default.createElement('div', { className: "text-xs text-gray-600 space-y-1"  ,}
-              , _react2.default.createElement('p', null, "• 場地預約後不設退款，教練需預早安排預訂" )
-              , _react2.default.createElement('p', null, "• 繳交學費時請假 → 獲堂數扣減，不設補堂"   )
-              , _react2.default.createElement('p', null, "• 繳交學費後請假（如病假）→ 獲半數退款，不設補堂"  )
-            )
-          )
-
-          /* Notes */
-          , invoiceInfo.notes && (
-            _react2.default.createElement('div', { className: "bg-gray-50 rounded p-3 text-sm text-gray-600 mb-4"     ,}
-              , _react2.default.createElement('p', { className: "font-medium text-gray-700 mb-1"  ,}, "備註：")
-              , _react2.default.createElement('p', { className: "whitespace-pre-wrap",}, invoiceInfo.notes)
-            )
-          )
-
-          , _react2.default.createElement('div', { className: "text-center mt-6 text-sm text-gray-400"   ,}, "有其他問題，都可以隨時問我 👌🏻"
-
-          )
-        )
-      )
-    );
-  }
-
-  return null;
-} exports.default = InvoiceSystem;
-</script></head>
-  <body>
-  
-
-<div id="preview-app"></div></body></html>
+  </script>
+</body>
+</html>
